@@ -4613,10 +4613,16 @@ function monogram(name){
 // on each endpoint. The span keeps text-transform:none — .ruler-reign uppercases,
 // and "C. 310" reads as an initial, not circa.
 const cAbbr=r=>r.circa?'<span style="text-transform:none">c.</span> ':"";
-function rulerCard(r){
+// (232b) a stint's office may have been RENAMED inside the stint: `tt` = [[year, title]…] from the bake
+// (payload OFFICE_TITLE_ERAS); the line shows the name in force at the viewed year — Zaev reads
+// "Prime Minister of Macedonia" in 2018 and "Prime Minister of North Macedonia" in 2021 on the same
+// 2017–22 tenure. No `tt` = the plain title. Ranking and stepping keep reading r.title (the office).
+const titleAt=(r,year)=>{ if(!r||!Array.isArray(r.tt)||!r.tt.length) return r?r.title:null; let t=r.tt[0][1]; for(const e of r.tt){ if(e[0]<=year) t=e[1]; } return t; };
+function rulerCard(r,year){
   const im=safeImgUrl(r.img);
   const av=esc(monogram(r.name))+(im?`<img src="${esc(im)}" alt="">`:"");
-  const roleLine = r.title ? `<div class="ruler-role">${esc(cap(r.title))}</div>` : "";
+  const tl=titleAt(r,year);
+  const roleLine = tl ? `<div class="ruler-role">${esc(cap(tl))}</div>` : "";
   return `<div class="ruler">
     <div class="ruler-av" aria-hidden="true">${av}</div>
     <div class="ruler-meta">
@@ -5005,14 +5011,17 @@ function updatePanelYear(c,data,year){
   if(rh){
     const r=(data.rulers&&data.rulers.length)?rulerAtYear(data.rulers,year):null;
     const hog=r?hogAtYear(data.rulers,year,r):null;
-    rh.textContent=`${cap((r&&r.title)||"Ruler")} in ${fmtY(year)}`;
+    rh.textContent=`${cap((r&&titleAt(r,year))||"Ruler")} in ${fmtY(year)}`;
     const rb=$("pcRulerBody");
     if(rb){
-      const key=(r?r.qid:"none")+"|"+(hog?hog.qid:"");
+      // (232b) the RESOLVED titles join the key: the same person under a renamed office must re-render when the
+      // year crosses the rename with the panel open (the (226h) status-note lesson)
+      const key=(r?r.qid+":"+titleAt(r,year):"none")+"|"+(hog?hog.qid+":"+titleAt(hog,year):"");
       if(rb._k!==key){
         rb._k=key;
-        rb.innerHTML=r?rulerCard(r)+(hog
-            ?`<div class="pc-hog">Head of government: <a href="${esc(safeArtUrl(hog.art)||wpLink(hog.qid))}"${hog.qid?` data-wq="${esc(hog.qid)}"`:""} target="_blank" rel="noopener"><b>${esc(hog.name)}</b></a>${hog.title?` · ${esc(hog.title)}`:""}</div>`:"")
+        const hogT=hog?titleAt(hog,year):null;
+        rb.innerHTML=r?rulerCard(r,year)+(hog
+            ?`<div class="pc-hog">Head of government: <a href="${esc(safeArtUrl(hog.art)||wpLink(hog.qid))}"${hog.qid?` data-wq="${esc(hog.qid)}"`:""} target="_blank" rel="noopener"><b>${esc(hog.name)}</b></a>${hogT?` · ${esc(hogT)}`:""}</div>`:"")
           :`<div class="pc-empty">No ruler recorded for this exact year. Move the timeline closer, or step through the reigns with the buttons above.</div>`;
       }
     }
