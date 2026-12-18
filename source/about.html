@@ -58,8 +58,9 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* Shares the app's design tokens (source/app.html :root) — keep in sync by hand;
-     this page has no data dependencies; its JS is three small end-of-body scripts:
-     the file:// link rewrite, the constellation, and the back-to-top button. */
+     this page has no data dependencies; its JS is four small end-of-body scripts:
+     the file:// link rewrite, the constellation, the back-to-top button, and the
+     topic controls (open a linked topic, Expand all, print everything). */
   :root{
     --void:#0d0a14;--void-2:#15111f;--sea:#1a1730;--land:#2e2840;
     --land-edge:#46406a;--ink:#efe9f0;--ink-dim:#9a90a8;--ink-faint:#8a7f9e;
@@ -170,16 +171,8 @@
   .backlink:hover{color:var(--ink);border-color:var(--cyan)}
   h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,6vw,44px);
     line-height:1.12;margin-bottom:14px}
-  .lede{color:var(--ink-dim);font-size:17px;max-width:60ch}
-  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 10px}
-  nav.toc a{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-dim);
-    text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:6px 13px;transition:.2s}
-  nav.toc a:hover{color:var(--cyan);border-color:var(--cyan)}
-  section{margin-top:58px}
   h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:6px;
     scroll-margin-top:24px}
-  .eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--magenta);
-    display:block;margin-bottom:6px}
   h3{font-family:'Fraunces',serif;font-weight:500;font-size:18px;margin:26px 0 6px;color:var(--cyan)}
   p{margin:12px 0;max-width:70ch}
   ul{margin:12px 0 12px 20px;max-width:68ch}
@@ -192,9 +185,11 @@
     border-radius:0 10px 10px 0;background:rgba(21,17,31,.7);padding:14px 18px;margin:18px 0;
     color:var(--ink-dim);max-width:70ch}
   .callout strong{color:var(--ink)}
-  /* license / source tables — must scroll inside themselves on phones */
+  /* license / source tables: columns on wide screens; on phones each source or
+     credit stacks into a labeled record (see the 40rem block below), so the
+     License field is never off screen. The wrapper still scrolls as a fallback. */
   .tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
-  table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
   th{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);
     text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(21,17,31,.8)}
   td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-dim)}
@@ -313,7 +308,84 @@
     .wrap{padding:20px 16px 70px}
     header.site{margin-bottom:30px}
     .brand{font-size:16px}
-    section{margin-top:44px}
+  }
+  /* ---- (234) reading layout: a short always-visible opening, then one level of
+     independently expandable topics (native details/summary, closed by default).
+     The topic headings are the contents list. */
+  :root{--soft:#c6bdcf}
+  header.site{margin-bottom:36px}
+  h1{margin-bottom:8px}
+  .byline,.dates{font-size:14px;line-height:1.6;color:var(--soft)}
+  .byline{margin:0 0 23px}
+  main a{text-decoration-thickness:1px;text-underline-offset:3px}
+  .overview p{font-size:16px;line-height:1.58;color:#dbd4df;margin:12px 0}
+  .dates{margin:19px 0 0}
+  .actions{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;margin:12px 0 28px}
+  .actions a,.actions button{font:inherit;font-size:14px}
+  .actions button{margin-left:auto;border:0;padding:10px 0;background:none;color:var(--cyan);cursor:pointer}
+  .actions button:hover{text-decoration:underline;text-underline-offset:3px}
+  main section{margin:30px 0 0}
+  main section:first-of-type{margin-top:0}
+  main section h2{font-size:23px;line-height:1.32;margin:0 0 10px}
+  details{border-top:1px solid var(--line);scroll-margin-top:18px}
+  details:last-child{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+    gap:14px;min-height:50px;padding:12px 3px;font-weight:500;line-height:1.44;font-size:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";display:block;flex:none;width:9px;height:9px;margin:0 6px 4px 3px;
+    border:solid var(--cyan);border-width:0 1.75px 1.75px 0;transform:rotate(45deg)}
+  details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+  summary:hover,details[open]>summary{color:var(--cyan)}
+  summary:focus-visible,#all:focus-visible,main a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .copy{padding:0 4px 18px;color:#d0c9da;overflow-wrap:anywhere}
+  .copy>:first-child{margin-top:2px}
+  .copy h3{margin-top:22px;color:var(--ink);font-size:19px}
+  .copy strong{font-weight:600}
+  .copy li{margin:10px 0}
+  .copy .tbl{max-width:100%}
+  .copy td,.copy th{overflow-wrap:anywhere}
+  .tbl .field-name{display:none}
+  @media screen and (max-width:40rem){
+    #sources .tbl{background:rgba(21,17,31,.34)}
+    #sources table,#sources tbody{display:block;width:100%;font-size:14px;line-height:1.55}
+    /* the real column headers stay available to screen readers */
+    #sources thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #sources tbody tr{display:block;padding:15px 14px 16px;border-bottom:1px solid var(--line)}
+    #sources tbody tr:last-child{border-bottom:0}
+    #sources td{display:block;border:0;padding:0;color:var(--soft)}
+    #sources td:first-child{color:var(--ink);font-weight:500;font-size:15px;margin-bottom:9px}
+    #sources td+td{display:grid;grid-template-columns:4.25em minmax(0,1fr);gap:8px;margin-top:5px}
+    #sources .field-name{display:block;color:#b6a8c8;font-size:.91em;line-height:1.7}
+    #accessibility th,#accessibility td{padding:10px}
+    #accessibility td:first-child{width:40%}
+  }
+  @media screen and (max-width:21rem){
+    #sources td+td{grid-template-columns:minmax(0,1fr);gap:1px;margin-top:9px}
+    #sources tbody tr{padding-inline:12px}
+    #accessibility th,#accessibility td{padding:9px 6px}
+  }
+  footer.site{margin-top:38px}
+  @media (max-width:600px){
+    header.site{margin-bottom:25px;gap:6px}
+    .brand{letter-spacing:.8px;font-size:clamp(14px,4.1vw,16px)}
+    .backlink{padding:7px 9px;letter-spacing:.4px;font-size:11px}
+    .byline,.dates,.actions button,.actions a{font-size:13px}
+    .byline{margin-bottom:18px}
+    .overview p{font-size:15px;line-height:1.55}
+    .actions{margin:7px 0 16px;gap:0 15px}
+    main section h2{font-size:21px}
+    summary{font-size:15px;min-height:48px;padding:12px 1px}
+    .copy{padding-left:1px;padding-right:1px}
+  }
+  /* print: the topic script opens every topic first; the tables keep their columns
+     (the stacked layout above is screen-only) */
+  @media print{
+    html,body{background:white!important;margin:0;padding:0}
+    *{color:#111!important;text-shadow:none!important;box-shadow:none!important}
+    .sky,.sf-dipper,.sf-reveal,.totop,.backlink,.actions,summary::after{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .copy .tbl{overflow:visible}
+    h1,h2,h3,summary{break-after:avoid}
   }
 </style>
 </head>
@@ -348,358 +420,245 @@
      the .wrap styling cascade is untouched. -->
 <main>
 
-<h1>About this Atlas</h1>
-<p class="lede">Explore four thousand years of peoples, states, and empires on a map
-you can move through time. This page explains how the Atlas was built, where its data
-comes from, and what the map can and cannot tell you.</p>
+<h1>About the Atlas</h1>
+<p class="byline">By <a href="#contact">Michael Manning</a> · <a href="#methodology">How I used AI</a></p>
+<div class="overview">
+<p>Explore the world one year at a time, from 2000 BCE to today.</p>
+<p><strong>Borders are approximate.</strong> Try 1871, the year Germany unified. The maps I used jump from 1815 to 1880. The Atlas animates the years in between.</p>
+<p><strong>Coverage is uneven.</strong> Wikipedia coverage helps determine which events appear here, giving European and English-speaking subjects more space. Many events lack coordinates, so check the list as well as the map.</p>
+<p><strong>Please don’t cite the Atlas as a historical source.</strong> Use it as a starting point, follow the links and cite the sources you check.</p>
+</div>
+<p class="dates">Base data from 25 August 2026 · <a href="#updates">Selected updates through 4 December 2026</a></p>
+<div class="actions"><a href="#contact">Report an error</a><a href="#sources">Sources &amp; licenses</a><button type="button" id="all" hidden>Expand all</button></div>
 
-<nav class="toc" aria-label="Page sections">
-  <a href="#reading">How to read this map</a>
-  <a href="#methodology">How it's built</a>
-  <a href="#sound">The sound</a>
-  <a href="#sources">Sources &amp; licenses</a>
-  <a href="#use">Using this</a>
-  <a href="#privacy">Privacy</a>
-  <a href="#accessibility">Accessibility</a>
-  <a href="#contact">Contact</a>
-</nav>
-
-<section id="reading">
-  <span class="eyebrow">Reading the map</span>
-  <h2>How to read this map</h2>
-  <p>This Atlas is a <strong>finding aid, not a citable source</strong>. Use it to
-  explore when and where things happened. Every ruler, event, and article links back
-  to Wikidata or Wikipedia, where you can follow the sources. A few limits to keep
-  in mind as you explore:</p>
-  <ul>
-    <li><strong>All borders are approximate.</strong> Many historical boundaries were
-    zones, frontiers, or networks of tribute rather than lines. Crisp polygons impose a modern
-    idea of territory on steppe empires, maritime trade powers, and tributary systems
-    that never worked that way. That is a limit of the medium, and it applies to every
-    shape you see here.</li>
-    <li><strong>Shapes between keyframes are interpolations.</strong> Border geometry is
-    hand-drawn at coarse year steps and morphed smoothly between them. The in-between
-    frames are animation, not historical claims. The steps are uneven (centuries wide in the ancient world, decades in the modern), and even the modern record has holes:
-    it jumps from 1815 straight to 1880, so whole famous episodes, like the
-    unification of Germany (1871) or of Italy (1861–70), fall between frames and never appear.
-    The panel dates, not the morphing shapes, carry the real chronology.</li>
-    <li><strong>A fading border means the date is soft.</strong> When a polity ends, its
-    outline dissolves instead of vanishing. Where the end is a date somebody wrote down (a treaty, a dissolution, an abolition), it dissolves over about 25 years. Where the same
-    polity returns to the map soon after, the fade lasts until its next chapter starts fading in,
-    so the two meet instead of leaving a gap. Where all we
-    really know is that our border source stops, it fades for roughly a lifetime instead:
-    that is the case for most peoples and for much of the pre-modern world, and the long
-    fade is a limit of the data, not a claim that anyone disappeared. And where nothing
-    else ever claims the same ground, the outline does not go out at all: it holds as a faint trace, for centuries if the map stays empty there, and yields only when a later polity takes the space. A blank map would say “no one was here”, and that is
-    rarely true. Births mirror this: where the founding is a recorded date, the outline
-    arrives within a few years; where our border record simply begins, it fades in over a lifetime, marking the start of our data rather than the birth of a people.</li>
-    <li><strong>Recent borders use two sources.</strong> The historical border
-    record ends at 2010. Where a country's borders have actually changed since then (South Sudan's independence, Crimea), the map carries a present-day frame derived
-    from Natural Earth's reference data, and Natural Earth's conventions decide the
-    contested cases: it maps <em>de facto</em> control, so Crimea appears under Russian
-    control, and <em>de facto</em> states it maps — Kosovo, Palestine, Northern Cyprus,
-    Somaliland — appear here too. Countries whose borders have not changed keep their
-    own most recent frame, which draws the same line in more detail. In frames from
-    1990 onward, islands the historical record never drew (outlying archipelagos, fjord islands, the high Arctic) are filled in from Natural Earth so they appear
-    on the modern map. Showing a source's
-    lines is not an endorsement of any boundary or claim, there or anywhere on this
-    map. A couple dozen small territories and microstates absent from that dataset
-    still hold their 2010 shapes.</li>
-    <li><strong>Israel, Palestine, Jordan and Egypt from 1948.</strong> This regional sequence distinguishes territorial administration and occupation from the State of Palestine, proclaimed in 1988. For 1948 the map uses the later 1949 armistice lines as a post-war approximation; it does not reconstruct the war's changing front lines. From 1949 to 1967 it shows Israel inside those lines, the West Bank under Jordan and the Gaza Strip under Egypt, with Gaza under Israeli occupation for the 1956 frame. From 1967 the West Bank, East Jerusalem and Gaza are shown as the Palestinian territories under Israeli occupation; the record is named Palestine from the 1988 proclamation, and its own dates in the panel begin there. These borders are generalised, not survey-accurate. The local corrections follow the cited historical maps; smaller enclaves and administrative divisions are not shown. Dated panel notes explain the changes year by year with their sources. It does not draw individual settlements, security zones, no-man's-land strips, the Mount Scopus enclave or the Oslo administrative areas, and Sinai is not redrawn for its occupations. Sources and generalisations: the polygons are Natural Earth's present-day shapes held back in time and the historical sheets' 1945 frames for Jordan and Egypt; the 1949 Israel–Syria armistice demarcation line was read from the map attached to the armistice agreement (UN document S/1353/Rev.1, 1:50,000), with the demilitarised zones included in Israel's outline as a map convention, not a determination of sovereignty; the armistice line through Jerusalem was read from the Israeli government's map "Jerusalem before the Six Day War, 1949 to 1967" and replaces Natural Earth's generalisation in every frame, including the present one, so that West Jerusalem is on Israel's side. The chronology follows the International Court of Justice's advisory opinion of 19 July 2024, paragraphs 53 to 70, and the UN Emergency Force history for 1956 to 1957.</li>
-    <li><strong>The Americas at 1492 show traditional indigenous territories.</strong>
-    For the moment of European contact, the border source incorporates territory
-    mappings that trace back to <a href="https://native-land.ca" target="_blank"
-    rel="noopener">Native Land Digital</a> — including names written in their own
-    orthographies, like Očhéthi Šakówiŋ and Anishinabewaki. These depict traditional
-    territories: asserted, often overlapping, and not legal boundaries; the peoples
-    shown lived there long before 1492 and most still do. The map holds this layer
-    from 1492 until the next border sheet at 1500, and we left out groups whose
-    formation came after contact (the Métis, for example) rather than draw them
-    anachronistically. Some smaller territories and a few peoples without usable
-    records are still missing — tracked for future refreshes. The same applies to
-    the indigenous territories shown elsewhere (Australia, the Pacific): boundaries
-    are indicative, some are contested and may not be agreed to by all traditional
-    custodians, and nothing here is suitable for native title or land claims —
-    a caveat we borrow from the AIATSIS map of Indigenous Australia, whose
-    principles guide this layer. Where a community's preferred spelling differs
-    from our map sheet's register, the panel carries the preferred form (checked
-    against <a href="https://collection.aiatsis.gov.au/austlang/search"
-    target="_blank" rel="noopener">AUSTLANG</a>, the AIATSIS language database).
-    And a date range on a people's panel marks the span our map sources cover —
-    never an end: these are continuing peoples, most living in their territories
-    today.</li>
-    <li><strong>The faint modern country borders are a deliberate anachronism</strong>: an orientation aid, so you always know where on today's Earth you are looking. They
-    imply no endorsement of any present-day boundary, and neither do the historical
-    shapes.</li>
-    <li><strong>One religion label per era is a massive simplification.</strong> Every
-    society in history was religiously plural. The religion view paints each polity with
-    a single family-level color per era — a coarse index, not a description of belief.</li>
-    <li><strong>Some source entries are combined; others are split by era.</strong> A polity the
-    border atlas renames across eras (United States of America → United States) is
-    unified into one entry; one whose shape vanishes for centuries (Egypt under
-    Persian, Roman, and Ottoman rule) splits into separate era entries, each honest
-    about its own span. These joins are editorial choices, disclosed here, not
-    statements of fact.</li>
-    <li><strong>“In their own language” is a polity's own name for itself.</strong>
-    Where our sources record one, the panel carries the name a state or people used
-    in its own language and script — Ελλάδα <em>Elláda</em> for Greece, საქართველო
-    <em>Sakartvelo</em> for medieval Georgia — with a romanization when the script
-    needs one. The line appears only when that name differs from the display name,
-    and it reflects the era our sources cover, not every name a community uses
-    today.</li>
-    <li><strong>Polity colors carry no historical meaning.</strong> The palette is presentational
-    and re-assigned at load time purely to keep neighbors distinguishable.</li>
-    <li><strong>Era names are conventions.</strong> Scrubber epochs like “Early Modern”
-    are Western periodization applied globally — a labeling convenience.</li>
-  </ul>
+<section><h2>Reading the map</h2>
+<details id="reading"><summary>Borders, dates and fading outlines</summary>
+<div class="copy">
+  <p>Many frontiers were broad zones. A ruler might collect tribute from a neighboring people, or a maritime power might control ports scattered across an ocean. Drawing a line around either one makes it look more like a modern country than it was.</p>
+  <p>I simplified and combined the maps from A. Ourednik’s <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> project. The gaps between them can span centuries in the ancient world and decades in more recent history. Italy unified between 1861 and 1870, for example. You won’t see each step on the map. Check the dates in the panel for the chronology.</p>
+  <h3>Why borders fade</h3>
+  <p>Even when we know the exact date a state dissolved, its outline usually takes about 25 years to fade away. If the same place has another chapter soon afterward, the two fades meet.</p>
+  <p>When the maps simply run out, the outline usually fades over about a lifetime. A faint trace can stay for centuries if no other territory takes its place. An empty map could easily give the impression that nobody lived there.</p>
+  <p>The same idea applies at the beginning. A recorded founding brings the outline in over a few years. When all I have is the first map, it appears gradually over about a lifetime. People often lived there long before that first map.</p>
+  <h3>Why the dates sometimes differ</h3>
+  <p>The panel uses founding and end dates from Wikidata when they agree closely with the maps. Where the dates differ substantially, look for a note comparing the historical dates with the years covered here.</p>
+  <p>I combined some entries and split others. “United States of America” and “United States” share one entry. Egypt has separate chapters where there are long gaps in the maps under Persian, Roman and Ottoman rule.</p>
+  <p>The dates you see on hover for transitions between chapters, such as a change from empire to republic, come from separate historical sources. The timeline uses Western period names such as “Early Modern” across the world. Those divisions fit some histories better than others.</p>
+</div>
+</details>
+<details id="selection"><summary>Which events make it onto the map?</summary>
+<div class="copy">
+  <p>The panel highlights events near your chosen year. I start with milestones, then fill out the list with widely covered events from different periods. That way, one busy decade is less likely to crowd out a whole century.</p>
+  <p>Wikidata groups events into categories such as battles, treaties, foundings and epidemics. To rank them, I count how many language editions of Wikipedia have an article about each event. An event that matters deeply to one community might have just one article.</p>
+  <p>Who writes for Wikipedia shapes what appears here. The Atlas has more events about European and English-speaking subjects. Some of the biggest gaps in Wikidata are in the pre-colonial Americas, Africa and Southeast Asia.</p>
+  <p>For about thirty countries, I also check the selection against histories and timelines compiled by English Wikipedia editors. That helps catch omissions without changing the ranking.</p>
+  <div class="callout"><strong>Looking for a particular event?</strong> Open the timeline in the panel. It includes events with no recorded location. For events that have coordinates, the markers you see also depend on the year and how far you’ve zoomed in.</div>
+</div>
+</details>
+<details id="present"><summary>Modern borders and disputed territory</summary>
+<div class="copy">
+  <p><strong>Recent borders use two sources.</strong> The historical border record ends at 2010. Where a country's borders have actually changed since then (South Sudan's independence, Crimea), the map carries a present-day frame derived from Natural Earth's reference data, and Natural Earth's conventions decide the contested cases: it maps <em>de facto</em> control, so Crimea appears under Russian control, and <em>de facto</em> states it maps — Kosovo, Palestine, Northern Cyprus, Somaliland — appear here too. </p>
+  <p>Countries whose borders have not changed keep their own most recent frame, which draws the same line in more detail. </p>
+  <p>In frames from 1990 onward, islands the historical record never drew (outlying archipelagos, fjord islands, the high Arctic) are filled in from Natural Earth so they appear on the modern map. </p>
+  <p>Showing a source's lines is not an endorsement of any boundary or claim, there or anywhere on this map. A couple dozen small territories and microstates absent from that dataset still hold their 2010 shapes.</p> <p><strong>The faint modern country borders are a deliberate anachronism</strong>: an orientation aid, so you always know where on today's Earth you are looking. They imply no endorsement of any present-day boundary, and neither do the historical shapes.</p> <p><strong>In the default view, colors help you tell neighbors apart.</strong> They have no historical meaning.</p>
+</div>
+</details>
+<details id="methodology"><summary>How I made the Atlas and used AI</summary>
+<div class="copy">
+  <p>I’m <a href="#contact">Michael Manning</a>. I created The World Then with help from <a href="https://claude.com" target="_blank" rel="noopener">Claude</a> and ChatGPT. Claude wrote the code, designed the visuals and drafted most of the text. I used ChatGPT to review the code, check sources and refine the writing. I chose what to include, tested the Atlas and made the final editorial decisions.</p>
+  <p>I chose which states and peoples to include and how to show them over time. Most of the information about rulers, events and people comes from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Most article summaries come from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>.</p>
+  <p>The downloadable Atlas includes the map and its historical data. When you’re online, the Atlas can also retrieve images and updated article summaries.</p>
+  <p>I matched the entries on the map to Wikidata by hand, checking the names and descriptions. With more than a thousand entries, I may have picked the wrong one somewhere. If you spot a mismatch, please <a href="#contact">report it</a>.</p>
+</div>
+</details>
+<details id="updates"><summary>How current is the map?</summary>
+<div class="copy">
+  <p><strong>The base dataset is dated 25 August 2026.</strong> I’ve updated selected records since then. Other fields retain their earlier source data. A refresh date records when a source was retrieved, not an independent check of every fact.</p>
+  <p>When the timeline reaches its final year, the heading and browser tab say <em>The World Now</em>. The Atlas keeps showing the last recorded borders and offices until the next update. It has no live feed.</p>
+  <p>Most reader summaries refresh from Wikipedia when you're online. Summaries corrected for this project keep their reviewed text.</p>
+  <h3>Selected updates</h3>
+  <ul><li>Selected source records were refreshed on 19–21 and 31 October and 3 and 14 November 2026, including the Nabataean Kingdom, Israel, Mandatory Palestine and Palestine, related events, rulers and people, one Central American officeholder, three Palestinian traditions recognised by UNESCO, North Macedonia and its two highest offices, and ruler entries for Ghana, the Mongol Empire and the Hawaiian Kingdom.</li>
+    <li>On 4 December 2026, I refreshed the source records for the Seven Years' War, the Scanian War and the Polish–Swedish War of 1626–29.</li></ul>
+</div>
+</details>
 </section>
 
-<section id="methodology">
-  <span class="eyebrow">Methodology</span>
-  <h2>How it's built</h2>
-
-  <h3>The map and its historical data</h3>
-  <p>The Atlas has two kinds of content. The <strong>geometry layer</strong> (which polities exist, when, and what shape they hold) is curated for this project.
-  The <strong>knowledge layer</strong> — rulers, events, notable people, article
-  summaries — comes from <a href="https://www.wikidata.org" target="_blank"
-  rel="noopener">Wikidata</a> and <a href="https://en.wikipedia.org" target="_blank"
-  rel="noopener">Wikipedia</a>, gathered and verified in a snapshot assembled over
-  several fetch days and shipped <strong>inside the app itself</strong>, so every click answers instantly, offline included. <strong>The base dataset is dated 25 August 2026.</strong> Selected source records were refreshed on 19–21 and 31 October and 3 and 14 November 2026, including the Nabataean Kingdom, Israel, Mandatory Palestine and Palestine, related events, rulers and people, one Central American officeholder, three Palestinian traditions recognised by UNESCO, North Macedonia and its two highest offices, and ruler entries for Ghana, the Mongol Empire and the Hawaiian Kingdom. On 4 December 2026, I refreshed the source records for the Seven Years' War, the Scanian War and the Polish–Swedish War of 1626–29. Other fields retain their earlier source data. To fill gaps in Wikidata coverage, I added dates from published sources for <a href="https://www.britannica.com/biography/Kamehameha-I" target="_blank" rel="noopener">Hawaii's eight monarchs</a>, <a href="https://www.britannica.com/biography/Ogodei" target="_blank" rel="noopener">Töregene's regency</a> (1241–46), and <a href="https://hansard.parliament.uk/Lords/1997-03-13/debates/38008ed2-6d07-4c07-bd57-69537c62fbcf/TributesToTheLateEarlOfListowel" target="_blank" rel="noopener">Listowel's term as governor-general of Ghana</a> (1957–60). I also checked Sweden's part in those wars (the <a href="https://www.britannica.com/event/Seven-Years-War" target="_blank" rel="noopener">Seven Years' War</a>, the <a href="https://www.britannica.com/event/Scanian-War" target="_blank" rel="noopener">Scanian War</a> and the <a href="https://www.britannica.com/biography/Gustav-II-Adolf" target="_blank" rel="noopener">Polish–Swedish War</a>) and several other participants against published histories, including which side they fought on and when they took part. A refresh date records when a source was retrieved, not an independent check of every fact. Most reader summaries
-  refresh from Wikipedia when you're online. Summaries corrected for this project keep their reviewed text.
-  When the timeline reaches its final year the masthead and the browser tab read <em>The World
-  Now</em> — a nickname for the end of the timeline, not a live feed: the last
-  recorded borders and offices are held forward until the data is refreshed.</p>
-
-  <h3>What we curated by hand</h3>
-  <ul>
-    <li><strong>The polity roster and lifespans.</strong> Displayed dates prefer
-    Wikidata's inception/dissolution claims when they agree with the map's coverage;
-    where geometry coverage differs from the historical dates, the polity's panel
-    shows an “on this map …” footnote disclosing the gap.</li>
-    <li><strong>Chapter dates.</strong> Where one entry spans several political eras
-    (shogunates, empires, republics), the transition years shown on hover are
-    individually sourced, not read off the map sheets.</li>
-    <li><strong>Earlier Palestinian history.</strong> Selected articles and original
-    captions trace Palestinian history from 1911 to 1967. The captions draw on
-    <a href="https://www.un.org/unispal/history/" target="_blank" rel="noopener">UN</a> and
-    <a href="https://www.unrwa.org/where-we-work/gaza-strip/nuseirat-camp" target="_blank" rel="noopener">UNRWA</a> records,
-    the <a href="https://www.nli.org.il/en/newspapers/falastin" target="_blank" rel="noopener">National Library of Israel</a>,
-    and research published by the <a href="https://www.palestine-studies.org/en/node/40801/40800" target="_blank" rel="noopener">Institute for Palestine Studies</a>
-    and <a href="https://www.palquest.org/en/highlight/158/great-palestinian-rebellion-1936-1939" target="_blank" rel="noopener">PalQuest</a>.
-    These readings add historical background without changing the dates or borders
-    shown on the map.</li>
-    <li><strong>Border keyframes</strong>, derived from the open
-    <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>
-    project (A. Ourednik): year-snapshot world boundaries, simplified and composited for this map. The source describes these boundaries as approximate, and the same caveat applies here.</li>
-    <li><strong>Religion breakpoints and culture tags</strong>, coarse and family-level
-    by design. A core set is hand-curated with era breakpoints; the rest is seeded
-    from each polity's Wikidata claims. Where those claims carry dates, the seed is era-aware (Makuria turns Christian in 600 and Islamic after 1317, the Golden Horde converts under Uzbeg Khan, Scandinavia's Reformation is dated), and a hand-curated list carries famous transitions the data omits. Most polities
-    still show a single value across their whole mapped span, which flattens
-    history (a state's <em>current</em> official religion is what Wikidata
-    records). The value is the religion of the <em>state</em> (the court, crown, or ruling institution), not a population census: for earlier
-    polities that means the state cult or established church, and the
-    breakpoints are court events (conversions, establishments,
-    disestablishments). For today's states the paint follows what each
-    government itself says: an established or official religion keeps its
-    color, a state that has declared itself secular or formally ended its
-    state church paints as “None (secular state)” from that date, and a
-    state that declares neither shows as unrecorded — a majority faith is
-    never painted as if it were official.</li>
-    <li><strong>The religion view groups labels into families</strong>,
-    with the major branches of the largest traditions as families of their own: Catholic, Orthodox and Protestant Christianity (the Reformation and
-    the East–West divide are visible as color), Sunni and Shia Islam (the
-    Ottoman–Safavid border), and Theravada and Tibetan Buddhism. Records that
-    only say “Christianity,” “Islam,” or “Buddhism” paint as the undivided
-    tradition, which is also how the early centuries of each faith are
-    deliberately shown. Finer distinctions (Lutheran vs Calvinist, Eastern vs
-    Oriental Orthodox, Ibadi Islam) change the details panel, not the
-    paint.</li>
-    <li><strong>Language breakpoints</strong>, likewise coarse: hand-curated for the core set, seeded from Wikidata's official-language claims for the rest
-    (era-aware where the claims are dated — León's chancery switches from Latin
-    to Spanish in 1230 — single-value otherwise, disclosed here). The language map mode
-    colors each polity by its <em>principal administrative or court language</em>, never a claim about everything its people spoke; every empire on this map was
-    multilingual. Painting is by language family; Indo-European and Afro-Asiatic are
-    each divided one branch further, following the convention of linguistic atlases.
-    Rome and the Spanish Empire share a color, for example, because their
-    administrative languages are related. Where a state's
-    language is unrecorded (Tiwanaku, Wari, Chimú), the map says “unrecorded” rather
-    than guessing.</li>
-    <li><strong>A few ruler chronologies.</strong> Reigns come from Wikidata, but it sometimes knows a ruler and not when they ruled, and for a handful of polities it has no ruler list at all. There we supply the conventional dates from the standard
-    published chronology, and any dates Wikidata later gains take precedence over ours.
-    Three polities needed more extensive manual chronologies because Wikidata does
-    not identify the relevant ruling offices. The Kingdom
-    of Bosnia's kings hold no recognized office, so six of its ten cards are transcribed
-    by hand. The two Emilian duchies, Modena and Parma, have none of their rulers
-    recorded as such: every office the data does scope to them is a family style or an
-    heir's title, so both ducal lines, 27 rulers between them, are hand transcriptions
-    of the standard regnal tables. Each card is the name, the title, the reign and the
-    link, checked against that ruler's own dates before it shipped. The cards
-    transcribe the published chronologies, and each links out so you can check the entry.</li>
-    <li><strong>Identity resolution.</strong> Each polity is matched to its Wikidata
-    entity by hand, with every match verified live against the entity's labels and
-    descriptions. With more than a thousand polities, some mismatches may remain
-    despite those checks. If you spot one, please <a href="#contact">report it</a>.</li>
-    <li><strong>War and city overlays.</strong> Marked wars come from Wikidata's
-    participant records, drawn only where both sides can be matched to polities on
-    this map (unmatched wars still appear as event markers); very long-standing
-    conflicts and sub-battles of a war already shown are folded away to keep the
-    layer readable. City dots use Wikidata population series with point-in-time
-    qualifiers — sparse before 1800, interpolated between points, and used
-    <em>only</em> to scale dots. Do not cite the dot sizes. City dots use recorded founding
-    dates where available.
-    <a href="https://whc.unesco.org/en/list/1433/" target="_blank" rel="noopener">Bethlehem</a>,
-    <a href="https://whc.unesco.org/en/list/1565/" target="_blank" rel="noopener">Hebron</a>,
-    <a href="https://www.britannica.com/place/Gaza-city-Gaza-Strip" target="_blank" rel="noopener">Gaza City</a>
-    and <a href="https://www.britannica.com/place/Beirut" target="_blank" rel="noopener">Beirut</a>
-    use reviewed historical evidence, with the date or period and source shown in the
-    label. These are evidence dates, not founding dates. For other cities without a
-    founding date, dots still begin at the earliest population figure in this dataset. A
-    missing dot does not establish that the place was uninhabited.</li>
-  </ul>
-
-  <h3>How events are chosen, and the bias in that</h3>
-  <p>Events come from Wikidata categories (battles, treaties, foundings, plagues, …),
-  and the panel surfaces the ones near your chosen year. They are ranked by
-  <em>sitelink count</em>: how many Wikipedia language editions cover the topic. Each
-  polity's selection is its milestones plus its most-covered events, distributed
-  across its history to avoid leaving entire centuries unrepresented.</p>
-  <p>For about thirty countries, the selection is also checked against English
-  Wikipedia's human-curated history and timeline pages to catch omissions. That
-  comparison does not change the ranking.</p>
-  <p>Sitelink count measures <strong>popularity, not historical importance</strong>.
-  Wikipedia's editor demographics shape what gets covered, so this map has more
-  events for European and anglophone subjects. The ranking is not neutral.</p>
-  <p><strong>Notable people are ranked the same way, with one deliberate thumb on the
-  scale.</strong> A polity's people come from Wikidata citizenship and ethnic-group
-  claims, ranked by that same sitelink count. Left alone, that produced panels where
-  a country's ten most notable people were ten living celebrities — “association
-  football player” is the single most common occupation among the 75,000 people in
-  our data, ahead of “politician”. So the ranking now lets at most two people whose
-  recorded occupations are <em>entirely</em> athletic keep a place near the front of a
-  country's roster; the rest move behind the writers, scientists and statesmen, which
-  on a full roster usually means out of the ten the panel shows. The most famous stay (Pelé is still on Brazil's panel, Usain Bolt still on Jamaica's), though the panel lists its ten oldest-born first, so don't expect them at the top of it.
-  The panel's ten are then drawn to spread, not just to rank: at most a few from any
-  one calling, at most a few from any one era, each row carrying a small occupation tag; the full roster, every person in birth order with filters by calling, sits one tap behind the “See all” button.
-  <strong>We did not manage to do the same for entertainers</strong>: Wikidata's
-  occupation field is a catch-all, so a pop singer is often also tagged “composer”
-  and a footballer “politician”, and no rule we tested could tell them apart without
-  demoting people who plainly belong. Expect musicians and actors to be
-  over-represented on modern countries.</p>
-  <p><strong>A citizenship claim does not always mean someone lived in a country.</strong>
-  Wikidata's claims include honorary citizenship, citizenship through ancestry, and
-  citizenship-by-investment, and because the ranking measures worldwide prominence,
-  these claims sometimes put celebrities who <em>never lived there</em> at the top of
-  a small country's panel. Where the connection can be checked, people whose only tie
-  is citizenship now rank behind those who were born, lived, died, or held office
-  there. On a full panel of ten, they usually drop out of the selection; on thinner
-  rosters they still appear, lower down.</p>
-  <p>This check applies only to modern countries and people born after about 1930.
-  Wikidata's place records use <em>today's</em> borders, which can misclassify earlier
-  lives: someone born in Dublin under British rule, in Danish Scania, or in a village
-  that no longer exists. Those earlier rankings are left unchanged, and a handful of
-  others are held in place by hand where the rule gets their connection wrong.</p>
-  <div class="callout"><strong>Coverage is uneven.</strong> Wikidata is rich for
-  some polities and thin for others (much of the pre-colonial Americas, Africa, and
-  Southeast Asia). Typically only ~20–45% of a polity's events carry coordinates and
-  can appear on the map; the rest are listed in the panel. Absence of a marker is
-  absence of data, not absence of history.</div>
-
-  <h3>Built with AI</h3>
-  <p>This Atlas is a human–AI collaboration. The code, the visual design, and most
-  of this prose were written by
-  <a href="https://claude.com" target="_blank" rel="noopener">Claude</a> (Anthropic's
-  AI) across many working sessions. The direction and the final word belonged to a
-  person: <a href="#contact">Michael Manning</a> chose what to build, tested each
-  round on real devices, pushed back on what felt wrong, and approved every source,
-  fact, and design decision you see. The curated judgments described above — the
-  roster, the borders, which data to trust — went through that human review
-  regardless of who typed them.</p>
+<section><h2>Map features</h2>
+<details id="people"><summary>How I choose people for the list</summary>
+<div class="copy">
+  <p>I start with people Wikidata connects to a place through citizenship or ethnic group. As with <a href="#selection">events</a>, I first sort them by how many language editions of Wikipedia cover them.</p>
+  <p>When I first ranked people this way, some countries ended up with ten living celebrities. In the larger group I drew from, more people were listed as footballers than as politicians.</p>
+  <p>I now give priority to at most two people whose listed occupations are all in sports. The rest move down the list. If Wikidata also lists a job outside sports, the rule doesn’t apply.</p>
+  <p>I tried something similar for entertainers, but a singer might also be listed as a composer and a footballer as a politician. I couldn’t find a rule that worked reliably. Musicians and actors still get a lot of space.</p>
+  <h3>Why these ten?</h3>
+  <p>The Atlas picks up to ten people, trying to include different occupations and generations. Then it puts those names in birth order. You’ll still find Pelé on Brazil’s panel and Usain Bolt on Jamaica’s. When there are more than ten, choose “See all” to browse the full list by birth year or filter it by occupation.</p>
+  <h3>How someone can appear without having lived there</h3>
+  <p>Citizenship can be honorary, inherited or acquired through investment. A famous person with one of those connections can easily rise to the top of a small country’s list.</p>
+  <p>Where the records allow, I give more weight to people who were born, lived, died or held office there. Someone whose only tie is citizenship may still appear on a shorter list.</p>
+  <p>This check applies to modern countries and people born after about 1930. Wikidata often uses today’s borders for birthplaces. Think of someone born in Dublin under British rule, or in Scania when it was Danish. Some villages have disappeared altogether. I leave earlier rankings alone and keep a few exceptions by hand where the rule misses a real connection.</p>
+</div>
+</details>
+<details id="rulers"><summary>Rulers and gaps in the record</summary>
+<div class="copy">
+  <p>Wikidata sometimes lists a ruler without saying when they ruled. Sometimes an entire line of rulers is missing. Where I can, I fill those gaps from published chronologies. If Wikidata later supplies dates for the missing reigns, those dates take precedence.</p>
+  <p>I entered six of the ten kings shown for Bosnia by hand. For Modena and Parma, the titles I found were family titles or titles for heirs. I transcribed the two ducal lines, 27 rulers in all, and checked the reigns against each ruler’s lifetime. The cards give the name, title, dates and a link so you can check the entry.</p>
+  <p>To fill gaps in Wikidata coverage, I added dates from published sources for <a href="https://www.britannica.com/biography/Kamehameha-I" target="_blank" rel="noopener">Hawaii's eight monarchs</a>, <a href="https://www.britannica.com/biography/Ogodei" target="_blank" rel="noopener">Töregene's regency</a> (1241–46), and <a href="https://hansard.parliament.uk/Lords/1997-03-13/debates/38008ed2-6d07-4c07-bd57-69537c62fbcf/TributesToTheLateEarlOfListowel" target="_blank" rel="noopener">Listowel's term as governor-general of Ghana</a> (1957–60).</p>
+</div>
+</details>
+<details id="markers"><summary>Wars, participants and connecting lines</summary>
+<div class="copy">
+  <p><strong>Turn on Wars and try Sweden in 1760.</strong> Its outline pulses red for the <a href="https://www.britannica.com/event/Seven-Years-War" target="_blank" rel="noopener">Seven Years' War</a>. The war lasted from 1756 to 1763. Sweden’s part lasted from 1757 to 1762.</p>
+  <p>I start with Wikidata’s participant lists. A country pulses for the years it took part, or for the whole war if I have no separate dates. Where I’ve reviewed the sides, even a single participant can appear. Other wars need at least two participants on the map.</p>
+  <p>A line appears only when the map shows exactly two participants and they fought on opposite sides. The line can appear up to two years early or linger for two years afterward. The pulse follows the dates of participation.</p>
+  <p>There’s room for six wars at a time. I leave out some very long conflicts and battles already covered by a larger war. You may still find them in the event list. Only events with coordinates can appear as dots.</p>
+  <p>For the Seven Years’ War, the <a href="https://www.britannica.com/event/Scanian-War" target="_blank" rel="noopener">Scanian War</a> and the <a href="https://www.britannica.com/biography/Gustav-II-Adolf" target="_blank" rel="noopener">Polish–Swedish War</a> of 1626–29, I checked published histories to see when Sweden and several other participants fought and which side they took.</p>
+</div>
+</details>
+<details id="cities"><summary>When city dots appear and what size means</summary>
+<div class="copy">
+  <p>A city usually appears from its recorded founding date. If that date is missing, the dot may start with the earliest population figure I have. The city could have been there for centuries by then.</p>
+  <p>For <a href="https://whc.unesco.org/en/list/1433/" target="_blank" rel="noopener">Bethlehem</a>, <a href="https://whc.unesco.org/en/list/1565/" target="_blank" rel="noopener">Hebron</a>, <a href="https://www.britannica.com/place/Gaza-city-Gaza-Strip" target="_blank" rel="noopener">Gaza City</a> and <a href="https://www.britannica.com/place/Beirut" target="_blank" rel="noopener">Beirut</a>, I used evidence of settlement or a mention in a historical record. The label gives the period and source. We can sometimes say a place was inhabited by then without knowing when it was founded.</p>
+  <p>When population figures are available, they help set the size of a dot. The Atlas estimates the population between dated observations in Wikidata. Figures before 1800 are especially scarce. Check the dates in the tooltip. Please don’t cite population figures based on dot size.</p>
+  <p>The map shows up to 300 city dots at once. Zoom in if a city seems to be missing.</p>
+</div>
+</details>
+<details id="religion"><summary>Religion and the colors on the map</summary>
+<div class="copy">
+  <p>The color represents the religion of the court, crown or government. A ruler’s conversion can change the color of the whole territory in a single year, even when most people continue to practice the same faiths as before.</p>
+  <p>For earlier periods I use the state cult or established church. For modern states I follow what each government declares. An official or established religion gets its own color. A formal declaration of secular government or the end of a state church changes the label to “None (secular state)”. If the state declares neither, the map says “unrecorded”, even where most people share a faith.</p>
+  <h3>Where the dates come from</h3>
+  <p>I set some transitions and cultural labels by hand and used Wikidata for the rest. Where the records give dates, the colors can change over time. Look for changes in Makuria in 600 and after 1317, in the Golden Horde under Uzbeg Khan and in Scandinavia during the Reformation.</p>
+  <p>Most places still have one color for their entire time on the map. Sometimes the only available entry is the state’s official religion today.</p>
+  <h3>Which differences get a separate color?</h3>
+  <p>The map distinguishes Catholic, Orthodox and Protestant Christianity, Sunni and Shia Islam, and Theravada and Tibetan Buddhism. You can see the divide along the Ottoman–Safavid border, for example.</p>
+  <p>I use one color for the early centuries of each tradition and where the source says only “Christianity”, “Islam” or “Buddhism”. Look in the panel for finer distinctions, including Lutheran and Calvinist, Eastern and Oriental Orthodox, and Ibadi Islam.</p>
+</div>
+</details>
+<details id="names"><summary>Languages and local names</summary>
+<div class="copy">
+  <p>The map shows the main language of the court or administration. People living within the same borders often spoke many languages.</p>
+  <p>I grouped languages by family and divided Indo-European and Afro-Asiatic into branches. Rome and the Spanish Empire share a color because their administrative languages are related.</p>
+  <p>I set some transitions by hand. For the rest, I use Wikidata’s official language records, including dates where available. You can see León’s chancery switch from Latin to Spanish in 1230. A single undated value can cover the entire period. For places such as Tiwanaku, Wari and Chimú, the map says “unrecorded”.</p>
+  <h3>“In their own language”</h3>
+  <p>Where the sources give a name a state or people used for itself, the panel shows it in the original script, with a romanization where helpful. Look for Ελλάδα <em>Elláda</em> for Greece and საქართველო <em>Sakartvelo</em> for medieval Georgia.</p>
+  <p>This line appears only when the name differs from the display name. It reflects the period the sources cover. A community may use other names today.</p>
+</div>
+</details>
+<details id="sound"><summary>Where the music comes from</summary>
+<div class="copy">
+  <p>Your browser makes every sound as you listen, using the Web Audio API. The music has no fixed beat. It uses no recordings or samples.</p>
+  <p>Try choosing different places. You might hear the bending notes of a zither in a Chinese court, an Andean hocket where the melody passes between voices, or a high whistle over a drone on the steppe.</p>
+  <p>For Byzantium you’ll hear a choir singing in unison. I left out the <em>ison</em>, the drone you might expect to hear in Orthodox chant today. The earliest evidence I found for it dates to 1584, after the empire fell.</p>
+  <p>These sounds suggest musical traditions. They don’t recreate the music of a particular year. Some familiar instruments came much later than the people on the map. The drone pattern you hear in parts of India draws on an instrument from around the 16th century, even when you’re looking at much earlier periods.</p>
+  <p>The choice of sounds depended on research into the instruments and evidence for each tradition in that place. Sometimes the evidence was too thin or the sound lost too much in translation. A court tradition built around drum ensembles, for instance, would lose its rhythm in a score without a beat. In those cases, and for places such as ancient Egypt, I kept the usual music.</p>
+</div>
+</details>
 </section>
 
-<section id="sound">
-  <span class="eyebrow">The sound</span>
-  <h2>What you're hearing</h2>
-  <p>Every sound in the Atlas is <strong>synthesized in your browser</strong> with the
-  Web Audio API — no recordings, no samples, nothing licensed. The ambient score is
-  generative and meterless.</p>
-  <p>Selecting some polities re-voices the score with a <strong>family-level cultural
-  nod</strong> — a scale, an instrument character, a playing gesture: zither-style
-  bends for the Chinese court world, an Andean hocket, a harmonic whistle over a
-  steppe drone, a unison choir for the Byzantine chant world, among a dozen others.
-  Each voice comes from a research pass on the real instruments, plus a historian check on whether the tradition is attested for those polities at all; a “no”
-  leaves the default score in place. These are <strong>not reconstructions of
-  period music</strong> and make no claim of authenticity: the voices are
-  synthesized gestures toward each tradition's best-known (often much later) instrument forms (the drone cycle under our Indian-world voice descends from a
-  ~16th-century instrument, voicing far older polities), and the Byzantine-world
-  voice is an abstract <em>ensemble</em> (a wash of voices, never a synthesized soloist) with no ison drone: the drone modern listeners expect under Orthodox
-  chant is first attested in 1584, after the empire fell. Where a polity's musical
-  past can't support even a family-level nod
-  — ancient Egypt, drum-ensemble court traditions a meterless score can't voice
-  honestly, traditions synthesis would caricature — it deliberately keeps the
-  default score rather than receive an invented “ancient-sounding” skin.</p>
+<section><h2>Regional notes</h2>
+<details id="indigenous"><summary>Indigenous lands in the Americas, Australia and the Pacific</summary>
+<div class="copy">
+  <p><strong>The Americas at 1492 show traditional indigenous territories.</strong> For the moment of European contact, the border source incorporates territory mappings that trace back to <a href="https://native-land.ca" target="_blank" rel="noopener">Native Land Digital</a> — including names written in their own orthographies, like Očhéthi Šakówiŋ and Anishinabewaki. These depict traditional territories: asserted, often overlapping, and not legal boundaries; the peoples shown lived there long before 1492 and most still do. </p>
+  <p>The map holds this layer from 1492 until the next border sheet at 1500, and we left out groups whose formation came after contact (the Métis, for example) rather than draw them anachronistically. Some smaller territories and a few peoples without usable records are still missing — tracked for future refreshes. </p>
+  <p>The same applies to the indigenous territories shown elsewhere (Australia, the Pacific): boundaries are indicative, some are contested and may not be agreed to by all traditional custodians, and nothing here is suitable for native title or land claims — a caveat we borrow from the AIATSIS map of Indigenous Australia, whose principles guide this layer. </p>
+  <p>Where a community's preferred spelling differs from our map sheet's register, the panel carries the preferred form (checked against <a href="https://collection.aiatsis.gov.au/austlang/search" target="_blank" rel="noopener">AUSTLANG</a>, the AIATSIS language database). And a date range on a people's panel marks the span our map sources cover — never an end: these are continuing peoples, most living in their territories today.</p>
+</div>
+</details>
+<details id="levant"><summary>Israel, Palestine, Jordan and Egypt</summary>
+<div class="copy">
+  <p><strong>Israel, Palestine, Jordan and Egypt from 1948.</strong> This regional sequence distinguishes territorial administration and occupation from the State of Palestine, proclaimed in 1988. </p>
+  <p>For 1948 the map uses the later 1949 armistice lines as a post-war approximation; it does not reconstruct the war's changing front lines. From 1949 to 1967 it shows Israel inside those lines, the West Bank under Jordan and the Gaza Strip under Egypt, with Gaza under Israeli occupation for the 1956 frame. </p>
+  <p>From 1967 the West Bank, East Jerusalem and Gaza are shown as the Palestinian territories under Israeli occupation; the record is named Palestine from the 1988 proclamation, and its own dates in the panel begin there. </p>
+  <p>These borders are generalised, not survey-accurate. The local corrections follow the cited historical maps; smaller enclaves and administrative divisions are not shown. Dated panel notes explain the changes year by year with their sources. It does not draw individual settlements, security zones, no-man's-land strips, the Mount Scopus enclave or the Oslo administrative areas, and Sinai is not redrawn for its occupations. </p>
+  <p>Sources and generalisations: the polygons are Natural Earth's present-day shapes held back in time and the historical sheets' 1945 frames for Jordan and Egypt; the 1949 Israel–Syria armistice demarcation line was read from the map attached to the armistice agreement (UN document S/1353/Rev.1, 1:50,000), with the demilitarised zones included in Israel's outline as a map convention, not a determination of sovereignty; the armistice line through Jerusalem was read from the Israeli government's map "Jerusalem before the Six Day War, 1949 to 1967" and replaces Natural Earth's generalisation in every frame, including the present one, so that West Jerusalem is on Israel's side. </p>
+  <p>The chronology follows the International Court of Justice's advisory opinion of 19 July 2024, paragraphs 53 to 70, and the UN Emergency Force history for 1956 to 1957.</p> <p><strong>Earlier Palestinian history.</strong> Selected articles and original captions trace Palestinian history from 1911 to 1967. The captions draw on <a href="https://www.un.org/unispal/history/" target="_blank" rel="noopener">UN</a> and <a href="https://www.unrwa.org/where-we-work/gaza-strip/nuseirat-camp" target="_blank" rel="noopener">UNRWA</a> records, the <a href="https://www.nli.org.il/en/newspapers/falastin" target="_blank" rel="noopener">National Library of Israel</a>, and research published by the <a href="https://www.palestine-studies.org/en/node/40801/40800" target="_blank" rel="noopener">Institute for Palestine Studies</a> and <a href="https://www.palquest.org/en/highlight/158/great-palestinian-rebellion-1936-1939" target="_blank" rel="noopener">PalQuest</a>. These readings add historical background without changing the dates or borders shown on the map.</p>
+</div>
+</details>
 </section>
 
-<section id="sources">
-  <span class="eyebrow">Provenance</span>
-  <h2>Sources &amp; licenses</h2>
-
+<section><h2>Using the Atlas</h2>
+<details id="sources"><summary>Sources and licenses</summary>
+<div class="copy">
   <h3>Data</h3>
-  <!-- (185 A07, a11y review) the table scrolls sideways on phones; the wrapper is
-       a labeled, focusable region so keyboards can reach and scroll it in every
-       browser (WebKit never puts bare scrollports in the tab order) -->
-  <div class="tbl" tabindex="0" role="region" aria-label="Data sources and licenses"><table>
-    <tr><th>What</th><th>Source</th><th>License</th></tr>
-    <tr><td>Rulers, events, people, coordinates, dates, descriptions, native names</td>
-        <td><a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (Query Service + entity API)</td>
-        <td><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> — attribution not required; credited gladly anyway</td></tr>
-    <tr><td>Article summaries &amp; extracts displayed in the app</td>
-        <td><a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (English — or your browser's language, when that edition has the article), via the REST summary API</td>
-        <td><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — displayed text is attributed to its named article, which each excerpt links to</td></tr>
+  <!-- (234) one table per subject. Wide screens show columns. Narrow screens show
+       each row as a record: the component first, then its two labeled fields, so the
+       License is never off screen. The column headers stay in the markup for screen
+       readers; the repeated visual labels are aria-hidden. The wrapper is still a
+       labeled, focusable region ((185 A07): WebKit never puts bare scrollports in
+       the tab order) in case a long unbroken string ever overflows. -->
+  <div class="tbl" tabindex="0" role="region" aria-label="Data sources and licenses"><table role="table"><thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">What</th><th scope="col" role="columnheader">Source</th><th scope="col" role="columnheader">License</th></tr></thead><tbody role="rowgroup">
+    <tr role="row"><td role="cell">Rulers, events, people, coordinates, dates, descriptions, native names</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (Query Service + entity API)</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> — attribution not required; credited gladly anyway</span></td></tr>
+    <tr role="row"><td role="cell">Article summaries &amp; extracts displayed in the app</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (English — or your browser's language, when that edition has the article), via the REST summary API</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — displayed text is attributed to its named article, which each excerpt links to</span></td></tr>
     <!-- (225c) reviewed summaries: a fetched summary that needed a sourced correction ships as an adapted text,
          marked reviewed in the app so a live refresh cannot overwrite it; the adaptation and its source are declared here -->
-    <tr><td>Reviewed article summaries: a few rows whose fetched summary needed a sourced correction. For the 2014 Gaza War, the sentence on Gaza's status after Israel's 2005 withdrawal follows the International Court of Justice's advisory opinion of 19 July 2024 (paragraphs 90 to 94).</td>
-        <td>Wikipedia text, adapted for this project; each correction cites a primary source (for the Gaza row, the <a href="https://www.icj-cij.org/case/186" target="_blank" rel="noopener">ICJ advisory opinion</a>; for the 1893 Hawaiian overthrow, the U.S. <em>Foreign Relations</em> volumes)</td>
-        <td><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>: adapted text; the changes and sources are described here</td></tr>
-    <tr><td>Thumbnails &amp; portraits</td>
-        <td><a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a></td>
-        <td>Per-file (mostly Creative Commons or public domain); each image's Commons page carries its credits</td></tr>
-    <tr><td>World basemap; present-day border keyframe (post-2010); curated overlay of historically significant rivers &amp; lakes</td>
-        <td><a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> (1:50m countries for the drawn land and modern island shapes, 1:110m countries for the border keyframes, via the world-atlas package; curated 1:50m rivers + 1:110m lakes)</td>
-        <td>Public domain — <em>Made with Natural Earth</em>; world-atlas packaging: ISC</td></tr>
-    <tr><td>Historical border geometry (keyframes)</td>
-        <td><a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> (A.&nbsp;Ourednik), simplified &amp; composited</td>
-        <td>GPL-3.0 (this data component)</td></tr>
-    <tr><td>Indigenous territories of the Americas at 1492 (within the border keyframes)</td>
-        <td>Territory mappings tracing to <a href="https://native-land.ca" target="_blank" rel="noopener">Native Land Digital</a>, as incorporated in the historical-basemaps 1492 sheet — traditional territories, not legal boundaries</td>
-        <td>Via historical-basemaps (GPL-3.0 data component)</td></tr>
-    <tr><td>Aboriginal Australian preferred name forms (the panel's community-preferred spellings)</td>
-        <td><a href="https://collection.aiatsis.gov.au/austlang/search" target="_blank" rel="noopener">AUSTLANG</a>, the AIATSIS language database, via its data.gov.au open dataset</td>
-        <td><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
-    <tr><td>Polity roster curation; religion/culture/language tags; the small fallback war &amp; city lists shown only if the baked data fails to load</td>
-        <td>Curated for this project (see methodology above)</td>
-        <td>Original to this project</td></tr>
-  </table></div>
-
+    <tr role="row"><td role="cell">Reviewed article summaries: a few rows whose fetched summary needed a sourced correction. For the 2014 Gaza War, the sentence on Gaza's status after Israel's 2005 withdrawal follows the International Court of Justice's advisory opinion of 19 July 2024 (paragraphs 90 to 94).</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span>Wikipedia text, adapted for this project; each correction cites a primary source (for the Gaza row, the <a href="https://www.icj-cij.org/case/186" target="_blank" rel="noopener">ICJ advisory opinion</a>; for the 1893 Hawaiian overthrow, the U.S. <em>Foreign Relations</em> volumes)</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>: adapted text; the changes and sources are described here</span></td></tr>
+    <tr role="row"><td role="cell">Thumbnails &amp; portraits</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a></span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>Per-file (mostly Creative Commons or public domain); each image's Commons page carries its credits</span></td></tr>
+    <tr role="row"><td role="cell">World basemap; present-day border keyframe (post-2010); curated overlay of historically significant rivers &amp; lakes</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> (1:50m countries for the drawn land and modern island shapes, 1:110m countries for the border keyframes, via the world-atlas package; curated 1:50m rivers + 1:110m lakes)</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>Public domain — <em>Made with Natural Earth</em>; world-atlas packaging: ISC</span></td></tr>
+    <tr role="row"><td role="cell">Historical border geometry (keyframes)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a> (A.&nbsp;Ourednik), simplified &amp; composited</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>GPL-3.0 (this data component)</span></td></tr>
+    <tr role="row"><td role="cell">Indigenous territories of the Americas at 1492 (within the border keyframes)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span>Territory mappings tracing to <a href="https://native-land.ca" target="_blank" rel="noopener">Native Land Digital</a>, as incorporated in the historical-basemaps 1492 sheet — traditional territories, not legal boundaries</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>Via historical-basemaps (GPL-3.0 data component)</span></td></tr>
+    <tr role="row"><td role="cell">Aboriginal Australian preferred name forms (the panel's community-preferred spellings)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span><a href="https://collection.aiatsis.gov.au/austlang/search" target="_blank" rel="noopener">AUSTLANG</a>, the AIATSIS language database, via its data.gov.au open dataset</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span></td></tr>
+    <tr role="row"><td role="cell">Polity roster curation; religion/culture/language tags; the small fallback war &amp; city lists shown only if the baked data fails to load</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Source</span><span>Curated for this project (see <a href="#methodology">how I made the Atlas</a>)</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>CC BY-NC-SA 4.0</span></td></tr>
+  </tbody></table></div>
   <h3>Code &amp; type</h3>
-  <div class="tbl" tabindex="0" role="region" aria-label="Code and typeface licenses"><table>
-    <tr><th>What</th><th>Author</th><th>License</th></tr>
-    <tr><td>d3 v7</td><td>Mike Bostock &amp; contributors</td><td>ISC</td></tr>
-    <tr><td>topojson-client</td><td>Mike Bostock</td><td>ISC</td></tr>
-    <tr><td>flubber (shape interpolation)</td><td>Noah Veltman</td><td>MIT</td></tr>
-    <tr><td>Fraunces typeface</td><td>Undercase Type</td><td>SIL OFL 1.1</td></tr>
-    <tr><td>Inter typeface</td><td>Rasmus Andersson</td><td>SIL OFL 1.1</td></tr>
-    <tr><td>Cinzel typeface (the wordmark)</td><td>Natanael Gama</td><td>SIL OFL 1.1</td></tr>
-    <tr><td>Natural Earth I projection</td><td>Tom Patterson (via d3-geo)</td><td>Public domain</td></tr>
-    <tr><td>polylabel label-anchor algorithm (build pipeline)</td><td>Mapbox</td><td>ISC</td></tr>
-    <tr><td>Spherical area &amp; projection routines ported from d3-geo (build pipeline)</td><td>Mike Bostock / d3-geo</td><td>ISC</td></tr>
-    <tr><td>The atlas and About pages' own markup, styles, scripts, and build script</td><td>Michael Manning</td><td><a href="https://theworldthen.com/LICENSE-TWT-NC-SA-1.0.txt" target="_blank" rel="noopener">The World Then Noncommercial ShareAlike 1.0</a> (custom; see <a href="#use">Sharing</a> below)</td></tr>
-    <tr><td>Everything else — design, starfield, generative audio, prose, curation</td><td>Original to this project</td><td><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></td></tr>
-  </table></div>
-</section>
-
-<section id="use">
-  <span class="eyebrow">Sharing</span>
-  <h2>How you can use this</h2>
+  <div class="tbl" tabindex="0" role="region" aria-label="Code and typeface licenses"><table role="table"><thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">What</th><th scope="col" role="columnheader">Author</th><th scope="col" role="columnheader">License</th></tr></thead><tbody role="rowgroup">
+    <tr role="row"><td role="cell">d3 v7</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Mike Bostock &amp; contributors</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>ISC</span></td></tr>
+    <tr role="row"><td role="cell">topojson-client</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Mike Bostock</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>ISC</span></td></tr>
+    <tr role="row"><td role="cell">flubber (shape interpolation)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Noah Veltman</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>MIT</span></td></tr>
+    <tr role="row"><td role="cell">Fraunces typeface</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Undercase Type</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>SIL OFL 1.1</span></td></tr>
+    <tr role="row"><td role="cell">Inter typeface</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Rasmus Andersson</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>SIL OFL 1.1</span></td></tr>
+    <tr role="row"><td role="cell">Cinzel typeface (the wordmark)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Natanael Gama</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>SIL OFL 1.1</span></td></tr>
+    <tr role="row"><td role="cell">Natural Earth I projection</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Tom Patterson (via d3-geo)</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>Public domain</span></td></tr>
+    <tr role="row"><td role="cell">polylabel label-anchor algorithm (build pipeline)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Mapbox</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>ISC</span></td></tr>
+    <tr role="row"><td role="cell">Spherical area &amp; projection routines ported from d3-geo (build pipeline)</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Mike Bostock / d3-geo</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span>ISC</span></td></tr>
+    <tr role="row"><td role="cell">Software and code</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Michael Manning</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://theworldthen.com/LICENSE-TWT-NC-SA-1.0.txt" target="_blank" rel="noopener">The World Then Noncommercial ShareAlike 1.0</a> (custom; see <a href="#use">Sharing</a>)</span></td></tr>
+    <tr role="row"><td role="cell">Original design, audio, writing and curation</td>
+        <td role="cell"><span class="field-name" aria-hidden="true">Author</span><span>Michael Manning</span></td>
+        <td role="cell"><span class="field-name" aria-hidden="true">License</span><span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span></td></tr>
+  </tbody></table></div>
+</div>
+</details>
+<details id="use"><summary>Sharing and adapting the Atlas</summary>
+<div class="copy">
   <p>You're welcome to explore the map, share a link, and use it in noncommercial lessons,
   lectures, videos and study guides. You can also read the code and adapt it for personal or
   hobby projects.</p>
@@ -721,7 +680,8 @@ comes from, and what the map can and cannot tell you.</p>
     services in return. Other donations need permission under the software license.</li>
   </ul>
   <p>One request beyond the license: please don't present the map as a definitive historical
-  reference. Its gaps and approximations are described above.</p>
+  reference. Its gaps and approximations are described in
+  <a href="#reading">the notes on borders and dates</a>.</p>
   <p>The original creative material (the curation, design, prose, and sound) is licensed under
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank"
   rel="noopener">CC BY-NC-SA 4.0</a> (attribution, noncommercial, share-alike).</p>
@@ -735,17 +695,16 @@ comes from, and what the map can and cannot tell you.</p>
   rel="noopener">github.com/mikeroni/theworldthen</a>. Before release 213, published on
   October 16, 2026, the code was offered under the PolyForm Noncommercial License 1.0.0.
   Previously granted permissions remain in effect.</p>
-  <p>The underlying data keeps its own licenses, listed in the tables above. The border geometry
+  <p>The underlying data keeps its own licenses, listed in the <a href="#sources">source tables</a>. The border geometry
   itself stays <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank"
   rel="noopener">GPL-3.0</a> (it derives from historical-basemaps, and that license travels with
   it), and Wikipedia text remains CC BY-SA wherever it travels. Want to use the Atlas commercially
   or in ways these licenses don't cover? <a href="#contact">Ask</a>; the answer to good-faith
   educational ideas is usually yes.</p>
-</section>
-
-<section id="privacy">
-  <span class="eyebrow">Privacy</span>
-  <h2>What this site knows about you</h2>
+</div>
+</details>
+<details id="privacy"><summary>Privacy and what your browser saves</summary>
+<div class="copy">
   <p>The site has no accounts, analytics, tracking pixels, or cookies. Your browser
   stores seven pieces of local data: sound on or off, which layers are showing, the
   color-blind palette setting, whether the single-key shortcuts are switched off,
@@ -766,26 +725,21 @@ comes from, and what the map can and cannot tell you.</p>
   files of its own.</p>
   <p>The site's server keeps standard access logs. The support link goes to
   <strong>Ko-fi</strong>, a separate site with its own terms. There is no separate
-  terms-of-service document for the Atlas; its usage licenses are listed above.</p>
-</section>
-
-<section id="accessibility">
-  <span class="eyebrow">For everyone</span>
-  <h2>Accessibility</h2>
+  terms-of-service document for the Atlas; its usage licenses are listed under
+  <a href="#use">Sharing and adapting the Atlas</a>.</p>
+</div>
+</details>
+<details id="accessibility"><summary>Accessibility and keyboard shortcuts</summary>
+<div class="copy">
   <p>The Atlas is designed to be explored without a pointer: the legend list gives a
   full keyboard path to every polity on screen, media-style keys drive the timeline,
   keyboard focus stays visible, and map changes are announced to screen readers
   through a live region. If your system requests reduced motion, the Atlas disables
   camera flights, autoplay, and decorative animation.</p>
   <h3>Keyboard shortcuts</h3>
-  <p>These work anywhere in the app except while an article summary is open; while
-  reading, <kbd>Esc</kbd> closes the card. If the single-key shortcuts clash with
-  your keyboard or speech software, the keys button beside the playback controls
-  switches them off. Arrows, <kbd>Home</kbd> and <kbd>Esc</kbd> always work, and
-  every function has an on-screen control. To go straight to a date, click or tap
-  the big year — or press <kbd>G</kbd> — and type one: <em>1066</em>, <em>500 BCE</em>,
-  <em>-500</em> or <em>AD 800</em> all work, and the BCE/CE buttons cover a phone's
-  number pad.</p>
+  <p>When you’re reading an article, press <kbd>Esc</kbd> to close it. Map shortcuts pause while the reader or year editor is open. While you’re typing in the search box, your keys go to the search field.</p>
+  <p>If single-key shortcuts clash with your keyboard or speech software, use the keys button beside the playback controls to switch them off. The switch leaves the arrows, <kbd>Home</kbd> and <kbd>Esc</kbd> available. There are on-screen controls for each action.</p>
+  <p>To jump to a year, tap the big year or press <kbd>G</kbd> with shortcuts on. You can enter <em>1066</em>, <em>500 BCE</em>, <em>-500</em> or <em>AD 800</em>. On a phone you can use the number pad and the BCE and CE buttons.</p>
   <div class="tbl" tabindex="0" role="region" aria-label="Keyboard shortcuts"><table>
     <tr><th>Keys</th><th>What they do</th></tr>
     <tr><td><kbd>Space</kbd> or <kbd>K</kbd></td><td>Play / pause the timeline</td></tr>
@@ -806,13 +760,11 @@ comes from, and what the map can and cannot tell you.</p>
   the label, not the hue), so they need no safe variant. The switch is opt-in:
   the default look stays exactly as designed. Accessibility audit passes ran in
   July and August 2026; remaining refinements are tracked for future rounds.</p>
-</section>
-
-<section id="contact">
-  <span class="eyebrow">The author</span>
-  <h2>Contact &amp; more work</h2>
-  <p>The Atlas is built by <strong>Michael Manning</strong>. Questions, corrections,
-  and collaboration are welcome. If the map got something wrong, telling me is the fastest way to get it fixed.</p>
+</div>
+</details>
+<details id="contact"><summary>Contact, corrections and other projects</summary>
+<div class="copy">
+  <p>Found a mistake? Email me the place, the year and what you saw. If you have a source handy, a link helps. Questions and ideas for working together are welcome too.</p>
   <div class="contacts">
     <a class="contact-card" href="mailto:mikemanning1223@gmail.com">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -862,6 +814,8 @@ comes from, and what the map can and cannot tell you.</p>
       <span class="cc-t"><strong>Ko-fi</strong><em>Support this project</em></span>
     </a>
   </div>
+</div>
+</details>
 </section>
 
 </main>
@@ -1003,13 +957,50 @@ comes from, and what the map can and cannot tell you.</p>
 
 <button class="totop" id="totop" aria-label="Back to top" title="Back to top">↑</button>
 <script>
-  // back-to-top (the last of the page's three scripts): show the button after one
+  // back-to-top (the third of the page's four scripts): show the button after one
   // screenful; scrollTo's default
   // "auto" behavior defers to the CSS scroll-behavior (smooth, or instant under
   // prefers-reduced-motion — see the html rules above)
   const totop=document.getElementById("totop");
   addEventListener("scroll",()=>totop.classList.toggle("show",scrollY>innerHeight*0.9),{passive:true});
   totop.addEventListener("click",()=>scrollTo(0,0));
+</script>
+<script>
+  // ---- topics (the last of the page's four scripts) --------------------------
+  // The topics are native <details>, so they open and close without this script.
+  // It adds three things: a link to a topic (or to anything inside one) opens it,
+  // on load, on navigation, and on a second click after the reader closed it;
+  // Expand all / Collapse all; and printing opens everything, then puts the
+  // reader's open topics back. Nothing here is saved between visits.
+  (function(){
+    const topics=Array.from(document.querySelectorAll("main details"));
+    const all=document.getElementById("all");
+    const allOpen=()=>topics.every(d=>d.open);
+    const label=()=>{ all.textContent=allOpen()?"Collapse all":"Expand all"; };
+    all.hidden=false;
+    all.addEventListener("click",()=>{ const open=!allOpen(); topics.forEach(d=>{ d.open=open; }); label(); });
+    topics.forEach(d=>d.addEventListener("toggle",label));
+    function visit(focus){
+      let target=null;
+      try{ target=document.getElementById(decodeURIComponent(location.hash.slice(1))); }catch(e){}
+      const box=target&&target.closest("details");
+      if(!box) return;
+      box.open=true;
+      if(focus) box.querySelector("summary").focus({preventScroll:true});
+      try{ target.scrollIntoView({block:"start",behavior:"instant"}); }catch(e){ target.scrollIntoView(true); }
+    }
+    document.addEventListener("click",e=>{
+      const link=e.target.closest&&e.target.closest('a[href^="#"]');
+      if(!link||e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey) return;
+      // the same fragment again fires no hashchange, so reopen the topic here
+      if(link.hash===location.hash){ e.preventDefault(); visit(true); }
+    });
+    addEventListener("hashchange",()=>visit(true));
+    if(document.readyState==="complete") visit(false); else addEventListener("load",()=>visit(false));
+    let restore=null;
+    addEventListener("beforeprint",()=>{ if(!restore) restore=topics.map(d=>d.open); topics.forEach(d=>{ d.open=true; }); });
+    addEventListener("afterprint",()=>{ if(restore) topics.forEach((d,i)=>{ d.open=restore[i]; }); restore=null; label(); });
+  })();
 </script>
 </body>
 </html>
