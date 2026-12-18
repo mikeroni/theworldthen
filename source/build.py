@@ -38,16 +38,33 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# ---- indexing policy ((211), 2026-10-16): the site is reachable but shared
-# privately while bugs are fixed. Every built page carries a robots NOINDEX
-# meta by default (the 404 has its own, permanent one). robots.txt ALLOWS
-# crawling on purpose: a Disallow would stop crawlers from ever reading the
-# noindex, and a disallowed-but-known URL can still be listed. THE LAUNCH
-# SWITCH IS EXPLICIT: `python3 source/build.py --launch` lifts the meta from
-# index / about / the standalone; nothing else changes at launch. The export
-# validator (tools/export-public.mjs) refuses a mismatch either way.
-LAUNCH = "--launch" in sys.argv[1:]
-RELEASE = "234"
+# ---- indexing policy. ONE SWITCH, and it lives in this file so the published
+# source carries it: INDEXING, just below.
+#   "public"   since release 235: index / about / the standalone carry NO
+#              robots meta and may be indexed. This is what a plain
+#              `python3 source/build.py` produces, so a routine rebuild cannot
+#              put noindex back.
+#   "preview"  releases 211 to 234 ((211), 2026-10-16: the site was reachable
+#              but shared privately while bugs were fixed): those three pages
+#              carry <meta name="robots" content="noindex">.
+# The 404 page has its own permanent noindex in either mode. robots.txt allows
+# crawling in either mode: a Disallow would stop crawlers from reading a
+# page's own directive, and a disallowed-but-known URL can still be listed.
+# There is deliberately NO command-line flag that adds noindex: going back to
+# a private preview is a publishing decision, made by editing INDEXING here,
+# where the export validator (tools/export-public.mjs) reads it and the test
+# nets pin it. `--launch` is still accepted so older commands keep working;
+# under the public policy it changes nothing.
+INDEXING = "public"
+assert INDEXING in ("public", "preview"), f"INDEXING must be \"public\" or \"preview\", not {INDEXING!r}"
+_args = sys.argv[1:]
+_unknown = [a for a in _args if a != "--launch"]
+if _unknown:
+    sys.exit(f"build.py: unknown argument(s) {' '.join(_unknown)} (the only accepted flag is --launch, a no-op; the indexing policy is the INDEXING constant in this file)")
+if "--launch" in _args and INDEXING != "public":
+    sys.exit('build.py: --launch no longer switches the policy. Set INDEXING = "public" in source/build.py instead.')
+LAUNCH = INDEXING == "public"
+RELEASE = "235"
 RELEASE_TOKEN = "@@RELEASE@@"
 def release(page, name, expect):
     assert page.count(RELEASE_TOKEN) == expect, f"{name}: expected {expect} release token(s), found {page.count(RELEASE_TOKEN)}"
@@ -58,8 +75,8 @@ def policy(page, name):
     assert page.count(VIEWPORT) == 1, f"viewport meta not unique in {name}"
     assert NOINDEX not in page, f"{name} already carries a robots meta — the build owns it"
     return page if LAUNCH else page.replace(VIEWPORT, VIEWPORT + "\n" + NOINDEX)
-print("LAUNCH BUILD — pages carry no robots meta (indexable)" if LAUNCH else
-      "PREVIEW BUILD — every page carries <meta name=\"robots\" content=\"noindex\">; `--launch` lifts it")
+print("PUBLIC BUILD — index / about / the standalone carry no robots meta (indexable); the 404 keeps its own noindex" if LAUNCH else
+      "PREVIEW BUILD — every page carries <meta name=\"robots\" content=\"noindex\">; set INDEXING = \"public\" in source/build.py to lift it")
 SRC  = release((ROOT/"source/app.html").read_text(), "app.html", 4)
 TOPO = (ROOT/"data/countries-50m.json").read_text()
 CIVS = (ROOT/"data/civs-app.json").read_text()

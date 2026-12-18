@@ -6,8 +6,8 @@ An interactive map of world history, from 2000 BCE to the present. Move
 through time to explore changing territories, rulers, wars, cities,
 religions, languages and local names. Free, with no accounts or tracking.
 
-This is a public preview. Historical corrections and coverage improvements
-are ongoing. Recent years use the latest bundled records, not live updates.
+Historical corrections and coverage improvements are ongoing. Recent years
+use the latest bundled records, not live updates.
 
 - **Use it:** https://theworldthen.com
 - **Download:** [the-world-then.html](https://theworldthen.com/the-world-then.html).

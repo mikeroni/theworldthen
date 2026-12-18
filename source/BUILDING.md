@@ -14,9 +14,9 @@ source here.
 
 - `app.html` — the atlas page: markup, styles, and scripts, unminified. The
   deployed `index.html` is this file with `?v=` content-hash stamps on its
-  data and asset links and the preview `noindex` meta inserted by the build.
+  data and asset links and the release number filled in by the build.
 - `about.html` — the About page source; the built `about.html` differs only by
-  the stamped fonts link, the release label, and the same meta.
+  the stamped fonts link and the release label.
 - `build.py` — the build. It writes `index.html`, `about.html`, and the
   self-contained `the-world-then.html` (data, libraries, and fonts link
   inlined) into the repository root.
@@ -31,8 +31,11 @@ data keeps the licenses listed in `LICENSE.md` and on the About page.
 
 Requires Python 3 (standard library only).
 
-    python3 source/build.py            # preview build: pages carry a robots noindex meta
-    python3 source/build.py --launch   # launch build: no robots meta
+    python3 source/build.py
+
+The pages are built for public indexing. That policy is the `INDEXING` constant
+near the top of `build.py`, and there is no command-line flag that changes it.
+The 404 page always carries a robots `noindex` meta.
 
 Run it from the repository root. The build is deterministic: the same inputs
 produce byte-identical pages, and the deploy tooling checks that before

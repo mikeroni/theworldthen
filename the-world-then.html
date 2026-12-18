@@ -2,14 +2,13 @@
 <!-- The World Then — Copyright (c) 2026 Michael Manning (The World Then).
      Code: The World Then Noncommercial ShareAlike License 1.0 · Content: CC BY-NC-SA 4.0
      · third-party data and libraries keep their own licenses · full terms:
-     https://theworldthen.com/LICENSE.md · this build is release 234; its source:
-     https://github.com/mikeroni/theworldthen/tree/release-234/source -->
+     https://theworldthen.com/LICENSE.md · this build is release 235; its source:
+     https://github.com/mikeroni/theworldthen/tree/release-235/source -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<meta name="description" content="Watch 4,000 years of civilizations rise, morph and fall on a time-scrubbable world map, built from Wikidata, Wikipedia and open historical map data.">
+<meta name="description" content="Explore the world one year at a time, from 2000 BCE to today. Rulers, wars and approximate borders, drawn from Wikidata, Wikipedia and open historical maps.">
 <meta name="theme-color" content="#0d0a14">
 <!-- favicon: the Big Dipper mark — the About egg's own star geometry, hidden in plain
      sight. Inlined data: URIs so file:// shows it; H's deploy round adds real
@@ -25,14 +24,14 @@
 <meta property="og:url" content="https://theworldthen.com/">
 <meta property="og:site_name" content="The World Then">
 <meta property="og:title" content="The World Then — an interactive atlas of world history">
-<meta property="og:description" content="Watch 4,000 years of civilizations rise, morph and fall on a time-scrubbable world map, built from Wikidata, Wikipedia and open historical map data.">
+<meta property="og:description" content="Explore the world one year at a time, from 2000 BCE to today. Rulers, wars and approximate borders, drawn from Wikidata, Wikipedia and open historical maps.">
 <meta property="og:image" content="https://theworldthen.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A dark world map of the year 1279 CE with civilizations shaded in soft colors — Great Khanate, Song Empire, Ilkhanate, Mali — under the title The World Then.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The World Then — an interactive atlas of world history">
-<meta name="twitter:description" content="Watch 4,000 years of civilizations rise, morph and fall on a time-scrubbable world map, built from Wikidata, Wikipedia and open historical map data.">
+<meta name="twitter:description" content="Explore the world one year at a time, from 2000 BCE to today. Rulers, wars and approximate borders, drawn from Wikidata, Wikipedia and open historical maps.">
 <meta name="twitter:image" content="https://theworldthen.com/og-card.png">
 <script type="application/ld+json">
 {
@@ -40,7 +39,7 @@
   "@type": "WebApplication",
   "name": "The World Then",
   "url": "https://theworldthen.com/",
-  "description": "An interactive atlas of world history: watch 4,000 years of civilizations rise, morph and fall on a time-scrubbable world map, with rulers, wars, religions and languages for more than a thousand polities.",
+  "description": "An interactive atlas of world history. Explore the world one year at a time, from 2000 BCE to today, with approximate borders, rulers, wars, cities, religions and languages for more than a thousand states and peoples.",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Any (web browser)",
   "browserRequirements": "Requires JavaScript",
@@ -944,7 +943,7 @@
          comment: the standalone travels alone and the online About page will name a
          later release after the next deploy, so this link is pinned to THIS build's
          release tag (the tag's root shows LICENSE.md + source/). -->
-    <a class="about-link src" href="https://github.com/mikeroni/theworldthen/tree/release-234" target="_blank" rel="noopener" title="License and source code for release 234">source</a>
+    <a class="about-link src" href="https://github.com/mikeroni/theworldthen/tree/release-235" target="_blank" rel="noopener" title="License and source code for release 235">source</a>
   </header>
   <div id="stage">
     <canvas id="stars"></canvas>
@@ -956,7 +955,7 @@
     <div class="legend hidden" id="legend"><div class="legend-head"><span>On the map now</span></div><div class="lg-layers"><button class="lg-city" id="lyrWars"></button><button class="lg-city" id="lyrCities"></button><button class="lg-city" id="lyrEvents"></button><button class="lg-city" id="lyrCb"></button><button class="lg-city" id="lyrComet" hidden></button></div><input class="lg-search" id="lgSearch" type="search" placeholder="Find a polity…" aria-label="Find a polity" title="Press Enter to jump to the best match" autocomplete="off"><div id="relKey"></div><div id="evKey"></div><div class="lg-none" id="lgNone" hidden>No matches — try another spelling</div><div id="legendList"></div></div>
     <!-- (180) honest slow-boot state: fades in only if boot is still pending after
          ~0.9s (pure CSS delay — fast loads never see it); role="status" announces the
-         appearance to AT. bootApp removes it; the boot-failure screen replaces it. -->
+         appearance to AT. bootApp removes it; the (235b) boot-failure view replaces it. -->
     <div class="boot-note" id="bootNote" role="status">Loading the map…</div>
     <div class="info">
       <div class="era-year"><span class="epoch" id="epoch"></span><button type="button" class="yr-btn" id="yrBtn" aria-label="Go to a year" title="Type a year to jump there (G)" aria-disabled="true"><span id="yr"></span></button></div>
@@ -1138,8 +1137,69 @@ const INTRO=(function firstVisitIntro(){
   go.onclick=dismiss;
   return st;
 })();
+// ---- (235b) THE BOOT-FAILURE VIEW (review 235-01). When the ESSENTIAL map data
+// cannot be read (the basemap or data/civs-app.json fails, is cut short or will
+// not parse; the standalone's blob will not unpack) the stage used to hold one
+// bare line saying so. A reader, or a search engine's renderer that caps each file
+// (the map model is 8.2 MB), was left with nothing about the Atlas. They now get
+// a notice, one sentence on what this is, the 1279 CE card image, and three
+// ordinary links. Mike's wording, verbatim (12-18).
+//   - FAILURE PATH ONLY: nothing here exists in the DOM, and the card image is
+//     not requested, unless the catch below runs. Its styles travel inside the view.
+//   - OPTIONAL data keeps its own handling: enrichment and hydrography failures
+//     resolve null and never reach this (see bootData).
+//   - The text and links stand alone: the figure removes itself if the image
+//     cannot load. The same view for everyone; no crawler branch.
+//   - The standalone has no neighbours on disk, so there the image, About and the
+//     download point at the site (the header's about link gets the same swap in
+//     build.py). The local-server line shows only for index.html opened as a file.
+function bootFallback(stageEl,standalone){
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+  const site=standalone?"https://theworldthen.com/":"";
+  const link=(text,href)=>{const a=el("a",null,text);a.href=href;return a;};
+  const css=el("style",null,
+    ".bf{position:absolute;inset:0;z-index:2;overflow-y:auto;display:flex;padding:18px 22px 22px}"
+    +".bf-in{margin:auto;width:100%;max-width:520px;text-align:center}"
+    +".bf-note{margin:0 0 12px;font-size:13px;letter-spacing:.4px;color:var(--ink-dim)}"
+    +".bf-what{margin:0 0 18px;font-family:'Fraunces',Georgia,'Times New Roman',serif;font-size:19px;line-height:1.45;color:var(--ink)}"
+    +".bf-fig{margin:0 0 16px}"
+    +".bf-fig img{display:block;width:100%;height:auto;aspect-ratio:1200/630;border:1px solid var(--line);border-radius:10px;background:var(--void-2)}"
+    +".bf-fig figcaption{margin-top:8px;font-size:12px;line-height:1.5;color:var(--ink-dim)}"
+    +".bf-links{margin:0;font-size:13.5px;line-height:1.9;color:var(--ink-faint)}"
+    +".bf-links a{color:var(--cyan);text-decoration:none;border-bottom:1px solid transparent}"
+    +".bf-links a:hover{border-bottom-color:var(--cyan)}"
+    +".bf-links a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:3px}"
+    +".bf-local{margin:16px 0 0;font-size:12px;line-height:1.6;color:var(--ink-faint)}"
+    +"@media (max-width:640px){.bf{padding:12px 16px 18px}.bf-what{font-size:16.5px}}");
+  const note=el("p","bf-note","The interactive map couldn't load.");
+  note.setAttribute("role","alert");
+  const fig=el("figure","bf-fig"),img=el("img");
+  img.alt="A dark world map of the year 1279 CE with civilizations shaded in soft colors.";
+  img.width=1200;img.height=630;img.decoding="async";
+  img.addEventListener("error",()=>fig.remove());
+  img.src=site+"og-card.png";
+  fig.append(img,el("figcaption",null,"The world in 1279 CE. Borders are approximate."));
+  const retry=link("Try again",standalone?location.href.split("#")[0]:location.pathname+location.search);
+  retry.addEventListener("click",e=>{e.preventDefault();location.reload();});
+  const dl=link("Download the offline map",site+"the-world-then.html");
+  if(!standalone)dl.setAttribute("download","");
+  const links=el("p","bf-links");
+  links.append(retry," · ",link("About the Atlas",site+"about.html")," · ",dl);
+  const inner=el("div","bf-in");
+  inner.append(note,el("p","bf-what","The World Then is an interactive atlas of world history, from 2000 BCE to today."),fig,links);
+  if(!standalone&&location.protocol==="file:"){
+    const local=el("p","bf-local","If opening locally, serve with a local web server (e.g. ");
+    local.append(el("code",null,"python3 -m http.server"),") — browsers block fetch() over file://");
+    inner.append(local);
+  }
+  const box=el("div","bf");
+  box.append(css,inner);
+  stageEl.textContent="";
+  stageEl.appendChild(box);
+}
 async function bootData(){
   const stageEl=document.getElementById("stage");
+  const standalone=!!window.__PACKED; // read before the blob is freed: bootFallback needs it
   try{
     if(window.__PACKED){ // standalone: one embedded gzip blob
       const o=await unpackData(window.__PACKED);
@@ -1179,16 +1239,12 @@ async function bootData(){
     TOPO=topo; TL=tl; HYDRO=hy;
     bootApp();
   }catch(err){
-    stageEl.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;'
-      +'color:#9a90a8;font-size:14px;text-align:center;padding:30px;line-height:1.6">'
-      +'Could not load data files.<br><span style="font-size:12px;color:#665d76">'
-      // escaped inline (esc() may not have evaluated yet on an early throw): a JSON
-      // SyntaxError quotes a snippet of the RESPONSE BODY, which on a hijacked/captive
-      // network is attacker-shaped HTML headed into innerHTML (1d, 07-21)
-      +String(err.message).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))
-      +'<br><br>If opening locally, serve with a local web server '
-      +'(e.g. <code>python3 -m http.server</code>) — browsers block fetch() over file://</span></div>';
+    // (235b) the diagnostic goes to the console ONLY. It used to be written into the
+    // stage, where a JSON SyntaxError quotes a snippet of the RESPONSE BODY (on a
+    // hijacked/captive network that is attacker-shaped text, 1d 07-21) and where a
+    // visitor could do nothing with it. The view below is built from fixed strings.
     console.error(err);
+    bootFallback(stageEl,standalone);
   }
 }
 function bootApp(){
