@@ -2,8 +2,8 @@
 <!-- The World Then — Copyright (c) 2026 Michael Manning (The World Then).
      Code: The World Then Noncommercial ShareAlike License 1.0 · Content: CC BY-NC-SA 4.0
      · third-party data and libraries keep their own licenses · full terms:
-     https://theworldthen.com/LICENSE.md · this build is release 235; its source:
-     https://github.com/mikeroni/theworldthen/tree/release-235/source -->
+     https://theworldthen.com/LICENSE.md · this build is release 236; its source:
+     https://github.com/mikeroni/theworldthen/tree/release-236/source -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -427,6 +427,14 @@
   .lg-none{font-size:12px;color:var(--ink-faint);padding:2px 2px 8px}
   .lg-search:focus{border-color:var(--cyan)}
   .lg-search::placeholder{color:var(--ink-faint)}
+  /* (236c) Mike's report: on a phone, tapping this field made the browser magnify the page, and
+     the page stayed magnified after the search, with parts of the app off screen. iOS WebKit
+     zooms in on a focused field whose text is under 16px. So on small or touch screens the field
+     is 16px BEFORE focus and there is nothing to zoom to. The viewport tag is untouched: pinch
+     zoom and the reader's own magnification are theirs. A desktop with a mouse keeps 12px. */
+  @media (max-width: 600px), (max-height: 500px), (pointer: coarse) {
+    .lg-search { font-size: max(16px, 1rem); }
+  }
   /* event-marker color key (shown while a polity's panel is open) */
   #evKey:not(:empty){padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:8px}
   .ek-h{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px}
@@ -650,6 +658,13 @@
   .loop-cap::after{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;
     color:var(--cyan);white-space:nowrap;letter-spacing:.5px;text-transform:uppercase}
   .loop-start::after{content:'start'}.loop-end::after{content:'end'}
+  /* (236) a short story (Palestine: 9px of track on a desktop, 3px on a phone) printed the two
+     captions on top of each other; side by side they need about 26px between the caps. Below
+     32px of range both captions go and the coloured range, the two end marks and the panel's
+     Start and End buttons carry it. A container query, so it follows every resize with no
+     script; a browser without one keeps the captions as before. */
+  .loop-range{container:looprange / inline-size}
+  @container looprange (max-width:32px){ .loop-cap::after{content:none} }
   /* NOTE (2026-07-06): tiny key-moment marks inside the loop range were tried and
      REMOVED — Rome showed one lonely war mark, it didn't line up with the panel's
      event dates (different event sets), and with no hover/click affordance it aided
@@ -934,14 +949,18 @@
       of the app frame; About keeps the true top-level banner/contentinfo. -->
  <main id="main" aria-label="Map">
   <header>
-    <div class="brand"><span class="bx">The</span> <b>World</b> <span class="bx" id="brandEra">Then</span></div>
+    <!-- (236) the wordmark is the page's one <h1> (Bing Webmaster: "H1 tag missing"; the map page
+         had no heading element at all). Only the tag changed: the global reset already zeroes
+         its margin, and .brand sets the family, weight and size at every breakpoint, so nothing
+         a reader sees moves. The panel and reader titles keep their own role=heading level 1. -->
+    <h1 class="brand"><span class="bx">The</span> <b>World</b> <span class="bx" id="brandEra">Then</span></h1>
     <div class="tag">An interactive atlas of world history</div>
     <a class="about-link" href="about.html" target="_blank" rel="noopener">about</a>
     <!-- (213) the license's matching-source route must be VISIBLE, not a View-Source
          comment: the standalone travels alone and the online About page will name a
          later release after the next deploy, so this link is pinned to THIS build's
          release tag (the tag's root shows LICENSE.md + source/). -->
-    <a class="about-link src" href="https://github.com/mikeroni/theworldthen/tree/release-235" target="_blank" rel="noopener" title="License and source code for release 235">source</a>
+    <a class="about-link src" href="https://github.com/mikeroni/theworldthen/tree/release-236" target="_blank" rel="noopener" title="License and source code for release 236">source</a>
   </header>
   <div id="stage">
     <canvas id="stars"></canvas>
@@ -1219,7 +1238,7 @@ async function bootData(){
       // paint instead of poking out from it. The bake keeps reading countries-110m
       // (NE-2024 keyframes) — only the land layer upgraded.
       fetch("data/countries-50m.json?v=239ced89").then(r=>{if(!r.ok)throw new Error("countries-50m.json "+r.status);return r.json();}),
-      fetch("data/civs-app.json?v=5065e625").then(r=>{if(!r.ok)throw new Error("civs-app.json "+r.status);return r.json();}),
+      fetch("data/civs-app.json?v=5c57f9f9").then(r=>{if(!r.ok)throw new Error("civs-app.json "+r.status);return r.json();}),
       Promise.race([HYDRO_PENDING, new Promise(res=>setTimeout(res,2500,null))])
     ]);
     ENRICH_PENDING=fetch("data/enrichment.json?v=7cc58dae").then(r=>r.ok?r.json():null).catch(()=>null);
@@ -3256,6 +3275,9 @@ const brandEra=document.getElementById("brandEra"); // (212) the masthead's last
 // so EVERYTHING aligned to the knob (fill dot, solo loop caps) must share this one
 // formula — two hand-copied versions drifted risk into every thumb-size change (1b)
 const knobOff=t=>8-16*(t/1000);
+// (236) the sound style a record resolves to in a given year: its baked style, unless the record
+// carries soundFrom and the year is earlier (then null = the usual score).
+function soundFor(c,year){ return c&&c.soundFamily&&(c.soundFrom==null||year>=c.soundFrom)?c.soundFamily:null; }
 function draw(t,sceneSkip,preview){ // (a legacy `immediate` transition-suppression param was removed 07-19 — it had no reads; (208b) preview threads to civAt, scrub rAF only)
   const year=yearAt(t), pos=t/10;
   fill.style.width=pos+"%";
@@ -3276,6 +3298,13 @@ function draw(t,sceneSkip,preview){ // (a legacy `immediate` transition-suppress
   // clock's year at page start — a tab left open across New Year's rolls over on reload.
   const atNow=year>=YEAR_MAX;
   if(draw._now!==atNow){ draw._now=atNow; document.title=atNow?TITLE0.replace("The World Then","The World Now"):TITLE0; brandEra.textContent=atNow?"Now":"Then"; }
+  // (236) ONE record's sound style starts partway through the record (soundFrom, baked: Kievan Rus
+  // takes the choir from 988, the year its religion row turns Orthodox; before that the usual
+  // score plays). While such a record's panel is open the style follows the year on screen, and
+  // SND.culture is called ONLY when the resolved style changes (forward, backward, a typed year,
+  // a scrub). A muted app still records the key, so unmuting voices the right style, and the
+  // sound engine's own storm guard voices only the last style of a rapid scrub.
+  if(panelCiv&&panelCiv.soundFrom!=null){ const k=soundFor(panelCiv,year); if(k!==draw._snd){ draw._snd=k; SND.culture(k); } }
 
   // (208) SAME-YEAR SCENE SKIP — yearAt rounds to an INTEGER year and everything
   // below this line is a pure function of that integer plus UI state, while the
@@ -3955,7 +3984,8 @@ function openPanel(c){
   // and the armed fire would interrupt the beat flight (set #4 1a — toggleSolo's twin).
   if(soloCiv!==c) armCamera(c,focusCiv);
   fetchDetails(c);
-  SND.culture(c.soundFamily||null);
+  draw._snd=soundFor(c,yearAt(+scrub.value)); // (236) year-aware: see draw()
+  SND.culture(draw._snd);
   syncHash();
 }
 function closePanel(){
@@ -5371,7 +5401,8 @@ LINEAGES.forEach(({k,mem})=>{
   el._sw=el.querySelector(".sw"); // cached — the color-mode repaint runs per year tick
   el._nm=el.querySelector(".nm"); el._nmTxt=k; // year-aware rename (fnames) re-texts per tick
   el.dataset.k=k; // stable lineage key — .nm text follows the era name, so lookups can't use it
-  el.onclick=()=>{ jumpToCiv(linRep(mem,yearAt(+scrub.value)));
+  el.onclick=()=>{ // (236) while searching, a row opens what it matched (the same call Enter makes)
+    if(lgFilter&&el._hit) lgOpen(el._hit); else jumpToCiv(linRep(mem,yearAt(+scrub.value)));
     // (185 A04) hand focus to the opened story: on desktop the legend stays
     // open and the camera flight re-ranks the rows, so the activated row is
     // about to be re-appended out from under focus (→ <body>, the review's
@@ -5396,6 +5427,89 @@ let _relKeyCache="", _evKeyCache="", _legendPaintedMode=null, lgFilter="";
 const DIE_HORIZON=Math.max(...TL.map(c=>c.die==null?-1e9:c.die));
 const aliveAt=(c,y)=>{ const die=c.die==null?DIE_HORIZON:c.die;
   return y>=c.born && (y<=die || die>=DIE_HORIZON); };
+// ---- (236) SEARCH MATCHING. The release 235 app review: in 1243 "Roman Empire" opened the Holy
+// Roman Empire, "China" opened Cochin China, "USA" opened Calusa, and "India" could not be found
+// at all. Three causes, three repairs. (1) The list kept its browsing order while searching, so
+// the biggest shape on the map won: now match quality orders it (updateLegend). (2) Only the
+// name shown in the year on screen was searched: now every dated label a record carries
+// (nameEras, and runs of equal fnames over its frames) is indexed with the years it applies,
+// and a match on another era's label jumps to a year inside that era. (3) An alias was a
+// substring swap (rome -> "roman", which is how Romania got in): now an alias names its records.
+const lgNorm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[.'’]/g,"").replace(/\s+/g," ").trim();
+// reviewed aliases, keyed by the normalized query -> lineage keys, in display order. `lead` is the
+// default first row; a target OTHER than the lead goes first when its RECORDED dates (wdBorn /
+// wdDie, falling back to the map span) contain the year on screen, so "Rome" in 50 BCE opens the
+// Republic although the map has no Roman frame between 100 BCE and 1 BCE (Mike 12-18).
+const LG_ALIAS={
+  rome:{keys:["Roman Republic","Roman Empire","Western Roman Empire"],lead:"Roman Empire"},
+  byzantium:{keys:["Byzantine Empire"]},
+  usa:{keys:["United States"]} // "U.S.A." normalizes to the same key
+};
+function lgIndex(L){ // every name a lineage can be found by, built once per lineage
+  if(L._ix) return L._ix;
+  const ix=[], add=(label,c,from,to)=>{ if(label) ix.push({n:lgNorm(label),label,c,from,to}); };
+  add(L.k,null,null,null);
+  for(const c of L.mem){
+    add(c.name,c,null,null);
+    const die=c.die==null?YEAR_MAX:c.die;
+    if(c.nameEras) c.nameEras.forEach((e,i)=>{ const nx=c.nameEras[i+1];
+      add(e[1],c,Math.max(c.born,e[0]),nx?Math.min(die,nx[0]-1):die); });
+    else if(c.fnames&&c.fnames.length){ let a=0; // a run of equal frame names: first frame year .. last
+      for(let i=1;i<=c.fnames.length;i++) if(i===c.fnames.length||c.fnames[i]!==c.fnames[a]){
+        add(c.fnames[a],c,a===0?c.born:Math.max(c.born,c.frames[a][0]),i===c.fnames.length?die:Math.min(die,c.frames[i-1][0])); a=i; } }
+  }
+  L._ix=ix.filter(e=>e.from==null||e.from<=e.to);
+  // (236b) does this lineage ever change the name it shows? (more than one distinct dated label)
+  L._multi=new Set(L._ix.filter(e=>e.from!=null).map(e=>e.n)).size>1;
+  return L._ix;
+}
+// the best match of one lineage for the current query in a given year, or null:
+// {tier 0 exact|alias, 1 whole word, 2 substring; ord (alias order); c the record to open;
+//  at = the year to jump to when the matched name belongs to another era, else null; label; dist}
+function lgHit(L,year){
+  const q=lgFilter; if(!q) return null;
+  if(!L._q||L._q.q!==q){ // which names match, and how well: once per query
+    // (236b, review R236-02) OWN keys only: a query such as "constructor" or "__proto__" names an
+    // inherited property of a plain object, which threw here and left the previous result in place
+    const al=Object.hasOwn(LG_ALIAS,q)?LG_ALIAS[q]:null, ai=al?al.keys.indexOf(L.k):-1, rx=new RegExp("(^|[^a-z0-9])"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)");
+    const m=[]; let tier=3;
+    if(ai>=0) tier=0;
+    else for(const e of lgIndex(L)){ const t=e.n===q?0:rx.test(e.n)?1:e.n.includes(q)?2:3;
+      if(t<tier){ tier=t; m.length=0; } if(t===tier&&t<3) m.push(e); }
+    // (236b, review R236-01) the lineage key and the record names are INTERNAL names with no dates,
+    // and an undated entry counts as applying now. Where a lineage changes its display name, the
+    // same text is often also a DATED label ("Zaire" is the record's key and its name 1971 to
+    // 1996), and the key won: "Zaire" in 2026 opened DR Congo. For an EXACT match in such a
+    // lineage the dated entries decide, when there are any. Single-name lineages, partial matches
+    // and the aliases are untouched (China from 1243 still lands on its midpoint).
+    if(tier===0&&L._multi){ const d=m.filter(e=>e.from!=null); if(d.length){ m.length=0; m.push(...d); } }
+    L._q={q,tier,m,al:ai>=0?al:null,ai};
+  }
+  const Q=L._q; if(Q.tier===3) return null;
+  if(Q.al){ // alias target: ordered by the alias, the year deciding who leads
+    const span=c=>[c.wdBorn!=null?c.wdBorn:c.born,c.wdDie!=null?c.wdDie:(c.die==null?YEAR_MAX:c.die)];
+    const inSpan=L.mem.some(c=>{ const [a,b]=span(c); return year>=a&&year<=b; });
+    const lead=Q.al.lead, ord=lead==null?Q.ai:(L.k===lead?1:(inSpan?0:2+Q.ai));
+    return {tier:0,ord,c:linRep(L.mem,year),at:null,label:L.k,dist:0};
+  }
+  // a name that applies in the year on screen (or an undated record name) needs no jump; else
+  // the matching era nearest in time, and the jump lands on the nearest year inside it
+  let best=null;
+  for(const e of Q.m){
+    // "applies now" is asked of the app's own namer, so a row never disagrees with the map label
+    // (frame names flip at frame midpoints, between the frame years this index stores)
+    const cur=e.from==null||(year>=e.c.born&&year<=(e.c.die==null?YEAR_MAX:e.c.die)&&nameAtYear(e.c,year)===e.label);
+    const dist=cur?0:(year<e.from?e.from-year:year-e.to);
+    if(!best||(cur&&!best.cur)||(cur===best.cur&&dist<best.dist)) best={cur,dist,e};
+  }
+  const e=best.e;
+  return {tier:Q.tier,ord:0,c:best.cur?(e.c&&e.from!=null?e.c:linRep(L.mem,year)):e.c,
+    at:best.cur?null:(year<e.from?e.from:e.to),label:e.label,dist:best.dist};
+}
+function lgOpen(h){ // open a search match: Enter and a row click both come here
+  if(h.at!=null){ stop(); scrub.value=tAt(h.at); draw(+scrub.value); openPanel(h.c); }
+  else jumpToCiv(h.c);
+}
 function updateLegend(active,year){
   updateLegend._last=active; updateLegend._year=year; // stay fresh for search + reopen
   // hidden legend keeps its DOM (visibility:hidden since 07-21, so it left the tab
@@ -5465,12 +5579,26 @@ function updateLegend(active,year){
   LINEAGES.forEach(L=>{ let r=-1;
     for(const c of L.mem){ const v=rank.get(c.name); if(v!=null&&v>r)r=v; }
     if(r>=0) lrank.set(L.k,r); });
-  const ordered=LINEAGES.slice().sort((a,b)=>{
+  const browse=(a,b)=>{
     const ra=lrank.get(a.k)??-1, rb=lrank.get(b.k)??-1;
     if(ra>=0&&rb>=0)return rb-ra;
     if(ra>=0)return -1; if(rb>=0)return 1;
     return a.born0-b.born0;
-  });
+  };
+  // (236) WHILE SEARCHING the list is ordered by how well a row matches, not by what is big on
+  // the map: an exact name or reviewed alias, then a whole word, then a substring (lgHit). Inside
+  // one group: an alias's own order, then a name that applies in the year on screen before a
+  // name from another era, then the browsing order (on the map and in view first), then the
+  // chapter nearest in time. Browsing with no query keeps the old order untouched.
+  const hits=lgFilter?new Map():null;
+  if(hits) LINEAGES.forEach(L=>{ const h=lgHit(L,year); if(h) hits.set(L.k,h); });
+  const ordered=LINEAGES.slice().sort(hits?(a,b)=>{
+    const ha=hits.get(a.k), hb=hits.get(b.k);
+    if(!ha||!hb) return ha?-1:hb?1:browse(a,b);
+    return ha.tier-hb.tier || ha.ord-hb.ord || (ha.at!=null)-(hb.at!=null)
+      || ((lrank.get(b.k)??-1)>=0)-((lrank.get(a.k)??-1)>=0)
+      || ((lrank.get(a.k)??-1)>=0?browse(a,b):ha.dist-hb.dist || browse(a,b));
+  }:browse);
   // update live/visibility classes every frame (cheap, no DOM move)
   ordered.forEach((L,i)=>{
     const el=lgEls.get(L.k), live=lrank.has(L.k);
@@ -5478,12 +5606,14 @@ function updateLegend(active,year){
     // era-aware rename: the row reads whatever the map label reads (India, not
     // "Hindu kingdoms (1938 CE–2024 CE)") — re-text only on actual change
     const rep=linRep(L.mem,year);
-    const nm=nameAtYear(rep,year);
+    // (236) a row matched on a name from ANOTHER era shows that name with the year the jump
+    // lands on ("India · 1900 CE" while the clock reads 1243): the name is never applied to
+    // the year on screen. Every other row reads what the map label reads, as before.
+    const hit=hits?hits.get(L.k):null; el._hit=hit||null;
+    const nm=hit&&hit.at!=null?hit.label+" · "+fmtYear(hit.at):nameAtYear(rep,year);
     if(el._nmTxt!==nm){ el._nmTxt=nm; el._nm.textContent=nm; }
-    // while searching, the filter owns visibility (matches show regardless of
-    // rank); match any member record name OR the displayed era name
-    const show = lgFilter ? (L.mem.map(c=>c.name).join("|")+"|"+nm).toLowerCase().includes(lgFilter)
-      : (i<14||live);
+    // while searching, the filter owns visibility (matches show regardless of rank)
+    const show = lgFilter ? !!hit : (i<14||live);
     el.style.display=show?"flex":"none";
     if(repaintSw) el._sw.style.background=colorOf(rep,year);
   });
@@ -5692,8 +5822,25 @@ function soloJump(toEnd){
   syncHash();
 }
 window.soloJump=soloJump;
+// (236) ONE resume rule for the play button and the Space / K keys. The two handlers used to
+// restart from 2000 BCE whenever the scrub sat at or past unit 999 of 1,000, and one unit is
+// about four years: a year typed inside that last unit restarted the atlas, and so did Play
+// after a story's End when the story runs to the present. Now: in a story, a clock parked on
+// or past the story's end restarts at the story's own start (the tick's wrap, done up front);
+// outside a story the atlas restarts only when the year on screen IS the last year. Anything
+// else, a mid-story seek included, plays on from where it is.
+function resumePlay(){
+  const y=yearAt(+scrub.value);
+  if(soloCiv){
+    if(y>=Math.min(YEAR_MAX,soloCiv.die+40)){
+      playPos=tAt(loopLoYear(soloCiv)); scrub.value=playPos; tick._beat=null; tick._away=false;
+      if(!soloCiv._noCam&&!REDUCED) flyToCiv(soloCiv); // the tour restarts: re-frame the whole life
+    }
+  } else if(y>=YEAR_MAX) scrub.value=0;
+  play();
+}
 playBtn.onclick=()=>{cometCard._resume=false; // user took the clock — closing the card must not override
-  playing?stop():(+scrub.value>=999?(scrub.value=0,play()):play());};
+  playing?stop():resumePlay();};
 speedBtn.onclick=()=>{speedIdx=(speedIdx+1)%SPEEDS.length;speedBtn.textContent=SPEEDS[speedIdx]+"×";
   takeClock(); // manual speed = user takes back the clock
   if(soloCiv) soloCiv._noDwell=true;};
@@ -5787,10 +5934,10 @@ const lgSearch=document.getElementById("lgSearch");
 // (176 kid) whole-query aliases: the #1 searches a history app gets are exonyms the
 // roster spells differently — "rome" is not a substring of "Roman Empire", and the
 // old miss was SILENT (no rows, no message; the middle-schooler seat's top catch).
-const LG_ALIAS={rome:"roman",byzantium:"byzantine"};
+// (236) the aliases now name their records (LG_ALIAS, beside lgHit); the query is normalized
+// the same way the names are (case, accents, full stops), so "U.S.A." and "usa" are one query
 lgSearch.addEventListener("input",()=>{
-  const q=lgSearch.value.trim().toLowerCase();
-  lgFilter=LG_ALIAS[q]??q;
+  lgFilter=lgNorm(lgSearch.value);
   updateLegend(updateLegend._last||[], yearAt(+scrub.value));
 });
 lgSearch.addEventListener("keydown",(e)=>{
@@ -5801,10 +5948,10 @@ lgSearch.addEventListener("keydown",(e)=>{
   // the fallback for off-map polities (major-release holistic 1a, 07-19)
   // rendered rows are already filter-matched (member records OR era name) — first
   // visible wins; dataset.k is the lineage key (.nm text follows the era name)
+  // (236) the first row's own match is opened, by the same call a click on that row makes
   const vis=[...legendList.children].find(el=>el.style.display!=="none");
-  const c=(vis&&LIN.has(vis.dataset.k)&&linRep(LIN.get(vis.dataset.k),yearAt(+scrub.value)))
-    ||TL.find(c=>c.name.toLowerCase().includes(lgFilter));
-  if(c){ SND.click(); jumpToCiv(c); setLegendOpen(false); lgSearch.value=""; lgFilter=""; lgSearch.blur(); }
+  const h=(vis&&vis._hit)||(c=>c?{c,at:null}:null)(TL.find(c=>lgNorm(c.name).includes(lgFilter)));
+  if(h){ SND.click(); lgOpen(h); setLegendOpen(false); lgSearch.value=""; lgFilter=""; lgSearch.blur(); }
 });
 
 // ---- keyboard: space/k play/pause · ←/→ step 1yr (shift: 10) · j/l step 10yr
@@ -5914,7 +6061,7 @@ document.addEventListener("keydown",(e)=>{
     e.preventDefault();
     SND.click(playing?-1:1); // keyboard parity with the play button
     cometCard._resume=false; // user took the clock — closing the card must not override
-    playing?stop():(+scrub.value>=999?(scrub.value=0,play()):play());
+    playing?stop():resumePlay();
   } else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     e.preventDefault();
     seekBy((e.shiftKey?10:1)*(e.key==="ArrowRight"?1:-1)); // (209) 1 year, shift 10
@@ -6539,7 +6686,10 @@ const SND=(()=>{
       // one heptatonic octave, nothing above ~330Hz)
       "w-african":{ drone:[2], scale:[9,10.71,12.43,14.14,15.86,17.57,19.29],
         pace:0.28, len:[4,8], partials:[[1,1],[3.93,0.1]], atk:0.006, tau:0.28,
-        pdecay:1.5, gap:[7,12], runs:0.5, knock:0.85, wet:0.5 },
+        pdecay:1.5, gap:[7,12], runs:0.5, knock:0.85, wet:0.5, noEcho:true },
+      // (236) noEcho: the shared octave echo (melody loop below) added 12 semitones to a phrase
+      // ending in the lower half of the scale, which for this voice is 370 to 498 Hz, above the
+      // ~330 Hz ceiling r8 set for wood. This voice alone skips the echo; no other voice or setting moved.
       // SE-Asian gong-chime (researched: Borobudur reliefs 8th-9th c., Angkor
       // 9th-15th c.; slendro = 5 near-equal steps; OMBAK paired ~6Hz beating is
       // THE ensemble shimmer — a deliberate, tuned beat, unlike the pad's banned
@@ -6552,11 +6702,14 @@ const SND=(()=>{
       // by a focused formant ~1-2kHz — the one voice where integer partials are
       // honest, biphonation is linear filtering) — whistle-pure tones gliding along
       // harmonics 6..12 of the 110Hz drone
-      "mongol":{ drone:[0,12], scale:[31.02,33.69,36,38.04,40.14,43.02], pace:0.6,
+      // (236) the fifth entry read 40.14 (1,118 Hz); the tenth harmonic of 110 Hz is 1,100 Hz,
+      // 12*log2(10) = 39.86 semitones. The entries are 12*log2(n) for n = 6, 7, 8, 9, 10, 12.
+      "mongol":{ drone:[0,12], scale:[31.02,33.69,36,38.04,39.86,43.02], pace:0.6,
         len:[4,7], partials:[[1,1]], overtone:true, atk:0.12, tau:1.1, gap:[8,14],
         slide:0.5, slideT:[0.15,0.2], breath:0.07, lvl:1.1 },
-      // Mesopotamian lyre (researched: Old Babylonian tuning tablets = a surviving
-      // HEPTATONIC-DIATONIC system, 9 strings, 7 modes; Ur bull-lyres are big =
+      // Mesopotamian lyre (inspired by one interpretation of the Old Babylonian tuning
+      // tablets as a heptatonic-diatonic system, 9 strings, 7 modes; this table is a modern
+      // equal-tempered rendering, the tablets do not fix its pitches; Ur bull-lyres are big =
       // low register) — warm dark plucks, two-hand dyads, no bends (fixed tuning)
       "mesopotamian":{ drone:[0,7], scale:[7,9,11,12,14,16,17,19,21,23,24], pace:0.38,
         len:[3,6], partials:[[1,1],[2.002,0.35],[3.006,0.12]], atk:0.004, tau:0.6,
@@ -6913,7 +7066,9 @@ const SND=(()=>{
         const step=Math.random()<0.7?(Math.random()<0.5?-1:1):(Math.random()<0.5?-2:2);
         i=Math.max(0,Math.min(sc.length-1,i+step)); // mostly stepwise walk, occasional skip
       }
-      if(i<sc.length/2&&Math.random()<0.25) pluck(sc[i]+12,0.3,t+0.4); // rare high octave echo
+      // rare high octave echo. (236) The West African voice skips the octave echo. Later phrases
+      // may vary because sounding a note also draws random values.
+      if(i<sc.length/2&&Math.random()<0.25&&!S.noEcho) pluck(sc[i]+12,0.3,t+0.4);
     }
     (function melodyLoop(){
       const [g0,g1]=SIG.gap;

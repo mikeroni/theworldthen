@@ -64,7 +64,7 @@ if _unknown:
 if "--launch" in _args and INDEXING != "public":
     sys.exit('build.py: --launch no longer switches the policy. Set INDEXING = "public" in source/build.py instead.')
 LAUNCH = INDEXING == "public"
-RELEASE = "235"
+RELEASE = "236"
 RELEASE_TOKEN = "@@RELEASE@@"
 def release(page, name, expect):
     assert page.count(RELEASE_TOKEN) == expect, f"{name}: expected {expect} release token(s), found {page.count(RELEASE_TOKEN)}"
